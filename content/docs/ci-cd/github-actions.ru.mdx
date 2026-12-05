@@ -13,7 +13,53 @@ Workflow ниже устанавливает закреплённый релиз
 
 Локальные и встроенные плагины не принимают фиксацию через YAML-поле <code>version</code>: их версии определяются установленными исполняемыми файлами и бинарником EasyP. Удалённым плагинам нужна отдельная фиксированная семантическая <code>version</code> в <code>easyp.gen.yaml</code>.
 
-## Workflow для Pull Request
+## Официальные GitHub Actions (`easyp-tech/actions`)
+
+[Официальные экшены EasyP](https://github.com/easyp-tech/actions) ставят и кешируют проверенные по SHA-256 бинарники на раннерах Linux, macOS и Windows, автоматически передают `--frozen` при наличии `protobuf.lock` и выводят аннотации прямо в diff Pull Request:
+
+~~~yaml
+name: protobuf-ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  EASYP_VERSION: "v1.0.0"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: easyp-tech/actions/setup@v1
+        with:
+          version: ${{ env.EASYP_VERSION }}
+
+      - uses: easyp-tech/actions/validate-config@v1
+
+      - uses: easyp-tech/actions/lint@v1
+        with:
+          directory: proto
+
+      - uses: easyp-tech/actions/breaking@v1
+        with:
+          directory: proto
+          against: origin/${{ github.base_ref }}
+
+      - uses: easyp-tech/actions/generate@v1
+        with:
+          check-path: gen
+~~~
+
+## Прямой CLI Workflow (без композитных экшенов)
+
+Если вы предпочитаете явные shell-шаги вместо композитных экшенов:
 
 ~~~yaml
 name: protobuf-ci
