@@ -5,6 +5,15 @@ description: "Complete specification for easyp.yaml, configuring producer-side l
 
 <code>easyp.yaml</code> defines lint and compatibility policies for protobuf schemas. Each section uses its nearest definition in the directory tree. Explicit <code>linters.extends</code> and <code>breaking.extends</code> inherit section-scoped bases from bounded local files or declared, locked modules. See [shared policies](/docs/guides/organization-lint-style).
 
+## Editor Autocomplete (JSON Schema)
+
+Add the schema directive on line 1 for live completion and validation in VS Code, JetBrains IDEs, Cursor, and Neovim (`yaml-language-server`):
+
+```yaml
+# yaml-language-server: $schema=https://easyp.tech/schemas/easyp-v1.schema.json
+version: v1
+```
+
 ---
 
 ## Configuration Schema
