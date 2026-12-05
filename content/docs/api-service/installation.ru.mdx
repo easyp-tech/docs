@@ -131,6 +131,14 @@ PostgreSQL и опубликованный образ — есть в
 [странице релизов](https://github.com/easyp-tech/service/releases). Тот же
 бинарник — и сервер, и [CLI оператора](/ru/docs/api-service/operator-cli).
 
+Установка с проверкой контрольной суммы SHA-256:
+
+```bash
+curl -fsSL https://easyp.tech/install-service.sh | sh
+# или с фиксацией версии и каталога установки:
+curl -fsSL https://easyp.tech/install-service.sh | sh -s -- -b /usr/local/bin v1.3.2
+```
+
 Плагины, собранные `easyp-svc plugins build`, — линуксовые бинарники, поэтому
 сервис, запущенный нативно на macOS, может их зарегистрировать, но не запустить
 (`exec format error`). На macOS запускайте сервис в Linux-контейнере.

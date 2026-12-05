@@ -8,6 +8,7 @@
     "start": "next start",
     "types:check": "fumadocs-mdx && tsc --noEmit",
     "test:release": "node --experimental-strip-types --test lib/github-release.test.mjs",
+    "test:install": "node --experimental-strip-types --test lib/install-scripts.test.mjs",
     "migrate:content": "node scripts/migrate-content.mjs",
     "sync:plugins": "node scripts/sync-plugin-catalog.mjs",
     "sync:helm-values": "node scripts/sync-helm-values.mjs",

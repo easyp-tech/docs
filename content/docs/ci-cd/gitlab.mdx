@@ -29,3 +29,5 @@ contracts:
 ~~~
 
 Adjust `main` and `gen` to the project baseline and output directory. Passing `--frozen` enforces the committed `protobuf.lock` and rejects any local `replace` directives in CI. The last assertion catches newly generated untracked files. Do not mask breaking failures with `|| echo`. Configure private Git access through the runner; do not put credentials into EasyP YAML.
+
+On standard Linux runners without a prebuilt `ghcr.io/easyp-tech/easyp` image, install a pinned release in `before_script` with SHA-256 verification: `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.0.0`.

@@ -131,6 +131,14 @@ a checkout is in the service README's
 [releases page](https://github.com/easyp-tech/service/releases). The same binary
 is the server and the [operator CLI](/docs/api-service/operator-cli).
 
+Install with SHA-256 checksum verification:
+
+```bash
+curl -fsSL https://easyp.tech/install-service.sh | sh
+# or pin a release and destination directory:
+curl -fsSL https://easyp.tech/install-service.sh | sh -s -- -b /usr/local/bin v1.3.2
+```
+
 Plugins built by `easyp-svc plugins build` are Linux binaries, so a service
 running natively on macOS can register them but not execute them
 (`exec format error`). Run the service in a Linux container on macOS.
