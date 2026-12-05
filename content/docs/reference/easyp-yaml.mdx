@@ -76,7 +76,7 @@ version: v1
       type: "object"
     },
     "breaking.baseline": {
-      description: "Locally available Git branch, tag, full commit SHA, or revision prefixed with git: (the git: prefix is required in YAML). Explicit --against wins; if both are omitted, easyp breaking defaults to master.",
+      description: "Locally available Git branch, tag, full commit SHA, or revision (optionally prefixed with git:). Explicit --against wins; if both are omitted, easyp breaking defaults to master.",
       type: "string"
     },
     "breaking.categories": {
@@ -90,7 +90,7 @@ version: v1
       default: "false"
     },
     "breaking.ignore": {
-      description: "Ignored paths relative to the policy file supplying breaking, not the Git root or --root.",
+      description: "Paths, directories, or globs relative to the policy file supplying breaking (not the Git root or --root) excluded from breaking comparison. Supports *, ?, [], and complete ** segments; a literal directory covers its subtree.",
       type: "string[]"
     },
     "breaking.extends": {
@@ -122,7 +122,7 @@ linters:
     - path: legacy/**/*.proto
       linters: [FIELD_LOWER_SNAKE_CASE]
 breaking:
-  baseline: git:main
+  baseline: main
   categories: [FILE]
   ignore_unstable: true
   ignore: [gen]
@@ -149,7 +149,7 @@ Repeated rule or group names are idempotent, and disabling wins over enabling. U
 | <code>api/[a-c].proto</code> | a.proto, b.proto, or c.proto |
 | <code>api/&#42;&#42;/file.proto</code> | Zero or more intermediate directories |
 
-<code>&#42;&#42;</code> must occupy an entire segment. Absolute paths, backslashes, <code>..</code> traversal, empty <code>linters.ignore</code> entries, and malformed patterns are rejected. A literal path ending in <code>.proto</code> matches that file only; other literal paths cover their subtree. These glob rules apply to lint exclusions only, not every configuration path.
+<code>&#42;&#42;</code> must occupy an entire segment. Absolute paths, backslashes, <code>..</code> traversal, empty ignore entries, and malformed patterns are rejected. A literal path ending in <code>.proto</code> matches that file only; other literal paths cover their subtree. These glob rules apply to <code>linters.ignore</code>, <code>linters.exclude_rules[].path</code>, and <code>breaking.ignore</code>, not every configuration path.
 
 Use <code>linters.ignore</code> to skip matching files completely (they remain importable by other files). In <code>linters.exclude_rules</code>, a rule without <code>path</code> applies to all files covered by the effective <code>linters</code> section; <code>linters</code> accepts implemented rule or group names, and an omitted or empty list excludes matching files from linting entirely. A completely empty rule <code>&#123;&#125;</code> retains its explicit all-ignore meaning. In the example, the whole <code>generated</code> subtree is ignored, while only the named rule is suppressed in <code>legacy</code>.
 
@@ -161,9 +161,9 @@ Use <code>linters.ignore</code> to skip matching files completely (they remain i
 
 Explicit <code>--against</code> wins over <code>breaking.baseline</code>; without either, the default is <code>master</code>. This includes explicit <code>--against master</code>. An empty explicit flag is an error, and a missing Git baseline does not fall back to the configured one.
 
-The baseline can name a local branch, a lightweight or annotated tag, a full commit SHA, or another locally resolvable Git revision such as <code>HEAD</code>. Required refs and objects must already be present in the checkout. A bare branch name takes precedence over an identically named tag; use <code>refs/tags/v1.2.0</code> to select the tag explicitly. In YAML use <code>git:refs/tags/v1.2.0</code>; for the CLI pass <code>--against refs/tags/v1.2.0</code> without a <code>git:</code> or <code>git-ref=</code> prefix.
+The baseline can name a local branch, a lightweight or annotated tag, a full commit SHA, or another locally resolvable Git revision such as <code>HEAD</code>. Required refs and objects must already be present in the checkout. A bare branch name takes precedence over an identically named tag; use <code>refs/tags/v1.2.0</code> to select the tag explicitly. Write the ref directly in both YAML (<code>baseline: refs/tags/v1.2.0</code>) and the CLI (<code>--against refs/tags/v1.2.0</code>); an optional <code>git:</code> prefix (such as <code>git:main</code>) is also accepted in YAML.
 
-<code>breaking.ignore</code> paths are relative to the file supplying the effective <code>breaking</code> section, not the Git root or <code>--root</code>. For example, <code>ignore: [generated]</code> in <code>api/easyp.yaml</code> excludes <code>api/generated</code>, including when that section is inherited. Entries must be nonempty local relative paths; absolute paths and paths escaping the policy directory or repository are rejected.
+<code>breaking.ignore</code> paths are relative to the file supplying the effective <code>breaking</code> section, not the Git root or <code>--root</code>. For example, <code>ignore: [generated]</code> in <code>api/easyp.yaml</code> excludes <code>api/generated</code>, including when that section is inherited. It uses the same glob and path rules as <code>linters.ignore</code> (<code>&#42;</code>, <code>?</code>, <code>[]</code>, whole-segment <code>&#42;&#42;</code>, literal directories covering their subtree, literal <code>.proto</code> files matching exactly); ignored files are skipped in both revisions while remaining importable. Entries must be nonempty local relative patterns; absolute paths, backslashes, malformed globs, and paths escaping the policy directory or repository are rejected.
 
 Each selected module uses revision-local roots, manifests, and locks for its current and baseline revisions. The baseline is read from an isolated Git snapshot; the caller's checkout, manifest, and lock are unchanged. Policies come from current configuration and may each select a different baseline. See the [breaking guide](/docs/cli/breaking-changes) for local replacement limits.
 
