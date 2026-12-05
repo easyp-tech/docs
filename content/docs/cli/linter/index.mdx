@@ -12,14 +12,14 @@ linters:
   enable: [COMMENT_SERVICE]
   disable: [SERVICE_SUFFIX]
   allow_comment_ignores: true
-linters_settings:
-  ENUM_ZERO_VALUE_SUFFIX:
-    suffix: UNSPECIFIED
-issues:
+  settings:
+    ENUM_ZERO_VALUE_SUFFIX:
+      suffix: UNSPECIFIED
+  ignore:
+    - generated
   exclude_rules:
     - path: legacy/**/*.proto
       linters: [COMMENT_FIELD]
-    - path: generated
 ```
 
 ## Presets and rule groups
@@ -46,9 +46,9 @@ EasyP ships **44 lint rules** organized into **5 selectable rule groups**, which
 | `COMMENTS` | 7 | Leading comments on enums, enum values, fields, messages, oneofs, RPCs, and services |
 | `UNARY_RPC` | 2 | Opt-in via `linters.enable`: `RPC_NO_CLIENT_STREAMING` and `RPC_NO_SERVER_STREAMING` |
 
-`linters.enable`, `linters.disable`, and `issues.exclude_rules[].linters` accept both individual rule IDs and group keys (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, `UNARY_RPC`). Repetition is idempotent; disabling wins over enabling. Unknown names are rejected, even when repeated in both lists.
+`linters.enable`, `linters.disable`, and `linters.exclude_rules[].linters` accept both individual rule IDs and group keys (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, `UNARY_RPC`). Repetition is idempotent; disabling wins over enabling. Unknown names are rejected, even when repeated in both lists.
 
-Supported rule settings under `linters_settings` are `ENUM_ZERO_VALUE_SUFFIX.suffix` (default `NONE`) and `SERVICE_SUFFIX.suffix` (default `Service`). `linters.extends` loads a local or locked-module base before local adjustments; see [shared policies](/docs/guides/organization-lint-style).
+Supported rule settings under `linters.settings` are `ENUM_ZERO_VALUE_SUFFIX.suffix` (default `NONE`) and `SERVICE_SUFFIX.suffix` (default `Service`). `linters.extends` loads a local or locked-module base before local adjustments; see [shared policies](/docs/guides/organization-lint-style).
 
 ## Running the linter
 
@@ -73,9 +73,9 @@ Before running lint rules, EasyP compiles and links the target files. If any tar
 
 ## Exclude paths
 
-`issues.exclude_rules.path` is relative to the policy file supplying the effective `issues` section, even when that section is inherited. Patterns support `*`, `?`, `[]`, and complete `**` segments. Single-segment wildcards do not cross `/`; `**` matches zero or more segments. Literal directories include their subtree. A literal `.proto` path matches that file only. Absolute paths, backslashes, traversal, and malformed patterns are rejected.
+`linters.ignore` and `linters.exclude_rules[].path` are relative to the policy file supplying the effective `linters` section, even when that section is inherited. Patterns support `*`, `?`, `[]`, and complete `**` segments. Single-segment wildcards do not cross `/`; `**` matches zero or more segments. Literal directories include their subtree. A literal `.proto` path matches that file only. Absolute paths, backslashes, traversal, and malformed patterns are rejected.
 
-A pathless rule applies to all files covered by that `issues` section. An empty or omitted `linters` list excludes matching files entirely. An empty rule `{}` explicitly ignores all files. A nested `issues: {}` clears inherited exclusions. The example above suppresses only `COMMENT_FIELD` in legacy files and excludes the `generated` subtree entirely.
+Use `linters.ignore` to exclude matching files and directories from all lint rules completely (ignored files remain importable by other files). Use `linters.exclude_rules` to suppress specific rules or groups for matching paths. A pathless rule applies to all files covered by that `linters` section. An empty or omitted `linters` list excludes matching files entirely, and an empty rule `{}` explicitly ignores all files. A nested `linters: {}` replaces the entire inherited `linters` section with the default `STANDARD` preset and no exclusions. The example above excludes the `generated` subtree completely and suppresses only `COMMENT_FIELD` in legacy files.
 
 ## Suppress with comments
 

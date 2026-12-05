@@ -11,15 +11,16 @@ description: "Проверяет, что каждое нулевое значе�
 - **Группа:** `STANDARD`
 - **Входит в пресеты (`linters.default`):** `STANDARD`, `COMMENTS`
 
-Это правило проверяет, что каждое значение enum с номером `0` оканчивается на `_NONE` либо на пользовательский суффикс из `linters_settings.ENUM_ZERO_VALUE_SUFFIX.suffix` (можно указывать с ведущим подчёркиванием или без него).
+Это правило проверяет, что каждое значение enum с номером `0` оканчивается на `_NONE` либо на пользовательский суффикс из `linters.settings.ENUM_ZERO_VALUE_SUFFIX.suffix` (можно указывать с ведущим подчёркиванием или без него).
 
 ## Конфигурация
 
 ```yaml
 version: v1
-linters_settings:
-  ENUM_ZERO_VALUE_SUFFIX:
-    suffix: UNSPECIFIED
+linters:
+  settings:
+    ENUM_ZERO_VALUE_SUFFIX:
+      suffix: UNSPECIFIED
 ```
 
 ## Примеры

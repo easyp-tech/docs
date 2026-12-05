@@ -26,7 +26,7 @@ version: v1
       default: "v1"
     },
     linters: {
-      description: "Linter presets, rule/group selection, and per-policy comment suppressions.",
+      description: "Linter presets, rule/group selection, rule settings, path exclusions, and per-policy comment suppressions.",
       type: "object"
     },
     "linters.default": {
@@ -48,26 +48,26 @@ version: v1
       default: "true"
     },
     "linters.extends": {
-      description: "Base policy from a local ./ or ../ reference, or a declared locked module with optional #policy-path. Local values override the base.",
+      description: "Base policy from a local ./ or ../ reference, or a declared locked module with optional #policy-path. Local values override the base; ignore and exclude_rules are not inherited.",
       type: "string"
     },
-    "linters_settings": {
+    "linters.settings": {
       description: "Supported settings: ENUM_ZERO_VALUE_SUFFIX.suffix and SERVICE_SUFFIX.suffix.",
       type: "object"
     },
-    issues: {
-      description: "Issue reporting settings and path-based exclusion rules.",
-      type: "object"
+    "linters.ignore": {
+      description: "Paths, directories, or globs relative to the policy file supplying linters that are skipped completely by all linters. Supports *, ?, [], and complete ** segments; a literal directory covers its subtree.",
+      type: "string[]"
     },
-    "issues.exclude_rules": {
-      description: "Suppress named rules/groups for matching paths. Omitted or empty linters suppress all lint issues in matching files; a completely empty rule explicitly ignores all files covered by the effective issues section.",
+    "linters.exclude_rules": {
+      description: "Suppress named rules/groups for matching paths. Omitted or empty linters suppress all lint issues in matching files; a completely empty rule explicitly ignores all files covered by the effective linters section.",
       type: "object[]"
     },
-    "issues.exclude_rules[].path": {
-      description: "Relative to the policy file supplying the issues section. Supports *, ?, [], and complete ** segments; a literal directory covers its subtree.",
+    "linters.exclude_rules[].path": {
+      description: "Relative to the policy file supplying the linters section. Supports *, ?, [], and complete ** segments; a literal directory covers its subtree.",
       type: "string"
     },
-    "issues.exclude_rules[].linters": {
+    "linters.exclude_rules[].linters": {
       description: "Implemented rule or group names to suppress for matching files. Omitted or empty suppresses all lint rules for matching files.",
       type: "string[]"
     },
@@ -111,16 +111,16 @@ linters:
   enable: [ENUM_VALUE_PREFIX, RPC_REQUEST_RESPONSE_UNIQUE]
   disable: [PACKAGE_VERSION_SUFFIX]
   allow_comment_ignores: true
-linters_settings:
-  ENUM_ZERO_VALUE_SUFFIX:
-    suffix: UNSPECIFIED
-  SERVICE_SUFFIX:
-    suffix: Service
-issues:
+  settings:
+    ENUM_ZERO_VALUE_SUFFIX:
+      suffix: UNSPECIFIED
+    SERVICE_SUFFIX:
+      suffix: Service
+  ignore:
+    - generated
   exclude_rules:
     - path: legacy/**/*.proto
       linters: [FIELD_LOWER_SNAKE_CASE]
-    - path: generated
 breaking:
   baseline: git:main
   categories: [FILE]
@@ -130,7 +130,7 @@ breaking:
 
 ## Section cascading
 
-The <code>linters</code>, <code>linters_settings</code>, <code>issues</code>, and <code>breaking</code> sections each come as a whole from the nearest file defining that section; fields are not partially merged. A child <code>issues: &#123;&#125;</code> clears inherited exclusions. An inherited exclusion path stays relative to the file defining <code>issues</code>, even when the invocation directory or <code>--root</code> is deeper.
+The <code>linters</code> and <code>breaking</code> sections each come as a whole from the nearest file defining that section; fields are not partially merged. A child <code>linters: &#123;&#125;</code> replaces the inherited <code>linters</code> section (including its <code>settings</code>, <code>ignore</code>, and <code>exclude_rules</code>) with the default <code>STANDARD</code> preset. Inherited <code>linters.ignore</code> and <code>linters.exclude_rules[].path</code> entries stay relative to the file defining <code>linters</code>, even when the invocation directory or <code>--root</code> is deeper.
 
 Policy discovery searches ancestors within the workspace. If no ancestor policy exists, one unambiguous outermost descendant policy may be selected; multiple independent policies require explicit <code>--config</code> (for example <code>easyp lint --config strict.easyp.yaml</code>). Explicit <code>--config</code> takes precedence, and explicit <code>--root</code> supplies the default lookup start.
 
@@ -138,7 +138,7 @@ Policy discovery searches ancestors within the workspace. If no ancestor policy 
 
 Repeated rule or group names are idempotent, and disabling wins over enabling. Unknown names in enable, disable, and exclusions are errors even if also listed on the opposite side. <code>PACKAGE_NO_IMPORT_CYCLE</code> is implemented and included in the <code>MINIMAL</code> group and preset.
 
-<code>issues.exclude_rules[].path</code> uses <code>/</code> separators and is anchored to the directory of the file supplying the effective <code>issues</code> section:
+<code>linters.ignore</code> and <code>linters.exclude_rules[].path</code> use <code>/</code> separators and are anchored to the directory of the file supplying the effective <code>linters</code> section:
 
 | Pattern | Matches |
 | --- | --- |
@@ -149,9 +149,9 @@ Repeated rule or group names are idempotent, and disabling wins over enabling. U
 | <code>api/[a-c].proto</code> | a.proto, b.proto, or c.proto |
 | <code>api/&#42;&#42;/file.proto</code> | Zero or more intermediate directories |
 
-<code>&#42;&#42;</code> must occupy an entire segment. Absolute paths, backslashes, <code>..</code> traversal, and malformed patterns are rejected. A literal path ending in <code>.proto</code> matches that file only; other literal paths cover their subtree. These rules apply to issue exclusions only, not every configuration path.
+<code>&#42;&#42;</code> must occupy an entire segment. Absolute paths, backslashes, <code>..</code> traversal, empty <code>linters.ignore</code> entries, and malformed patterns are rejected. A literal path ending in <code>.proto</code> matches that file only; other literal paths cover their subtree. These glob rules apply to lint exclusions only, not every configuration path.
 
-Without <code>path</code>, the rule applies to all files covered by the effective issues section. <code>linters</code> accepts implemented rule or group names; an omitted or empty list excludes matching files from linting entirely. A completely empty rule <code>&#123;&#125;</code> retains its explicit all-ignore meaning. In the example, the whole <code>generated</code> subtree is excluded, while only the named rule is suppressed in <code>legacy</code>.
+Use <code>linters.ignore</code> to skip matching files completely (they remain importable by other files). In <code>linters.exclude_rules</code>, a rule without <code>path</code> applies to all files covered by the effective <code>linters</code> section; <code>linters</code> accepts implemented rule or group names, and an omitted or empty list excludes matching files from linting entirely. A completely empty rule <code>&#123;&#125;</code> retains its explicit all-ignore meaning. In the example, the whole <code>generated</code> subtree is ignored, while only the named rule is suppressed in <code>legacy</code>.
 
 ## Comment suppressions
 

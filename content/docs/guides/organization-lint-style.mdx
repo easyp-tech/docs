@@ -3,7 +3,7 @@ title: "Organizational Lint Policies"
 description: "Share producer policies through local files or verified, pinned Git modules."
 ---
 
-Each section of <code>easyp.yaml</code> first comes from its nearest definition in the directory tree. That section may explicitly extend a base. Lint and breaking inheritance are independent; a lint base does not import its breaking or issues section.
+Each section of <code>easyp.yaml</code> first comes from its nearest definition in the directory tree. That section may explicitly extend a base. Lint and breaking inheritance are independent; a lint base does not import its breaking section or its <code>linters.ignore</code> / <code>linters.exclude_rules</code>.
 
 ## Local base
 
@@ -14,9 +14,9 @@ version: v1
 linters:
   default: STANDARD
   disable: [PACKAGE_VERSION_SUFFIX]
-linters_settings:
-  SERVICE_SUFFIX:
-    suffix: Service
+  settings:
+    SERVICE_SUFFIX:
+      suffix: Service
 ~~~
 
 Then use it from the repository's <code>easyp.yaml</code>:
@@ -59,7 +59,7 @@ Execution may download an exact missing locked commit, but does not re-resolve a
 
 The resolved base is applied before explicit local values. A local preset replaces the base preset without discarding inherited explicit rule adjustments. A local enable can undo a base disable, including one supplied by a group. Disable wins over enable in the same layer; repeated rules do not duplicate diagnostics.
 
-Linter settings merge by rule and key. An explicit empty <code>linters_settings</code> map clears inherited settings; an empty rule map clears that rule. Explicit false and empty breaking lists remain overrides. YAML aliases and merge keys preserve these distinctions.
+Linter settings merge by rule and key. An explicit empty <code>linters.settings</code> map clears inherited settings; an empty rule map clears that rule. Explicit false and empty breaking lists remain overrides. YAML aliases and merge keys preserve these distinctions.
 
 Nearest-directory cascading is unchanged: a child section without <code>extends</code> replaces its ancestor section, rather than partially merging with it. Only explicit inheritance merges base and local adjustments.
 
@@ -79,4 +79,4 @@ easyp breaking --against main
 
 The parser validates reference syntax without network access. The CLI additionally follows local references and verifies already cached dependency content. Missing cached policies produce an actionable error: run <code>easyp mod download</code>, then validate again. Validation itself does not download dependencies. Invalid bases, cycles and boundary violations include the consuming field and the reference chain.
 
-Loading policies never runs generation plugins or imports a base's <code>issues.exclude_rules</code>. For security, `${...}` environment-variable expansion applies **only** to the consumer's own policy file and its local (`./` / `../`) `extends` chain — expanded once per file, never re-expanded after merging. Policy files loaded from dependency modules or local `replace` targets are parsed literally (`ParsePolicyLiteral`) without expanding environment variables. See the [policy reference](/docs/reference/easyp-yaml).
+Loading policies never runs generation plugins or imports a base's <code>linters.ignore</code> or <code>linters.exclude_rules</code>. For security, `${...}` environment-variable expansion applies **only** to the consumer's own policy file and its local (`./` / `../`) `extends` chain — expanded once per file, never re-expanded after merging. Policy files loaded from dependency modules or local `replace` targets are parsed literally (`ParsePolicyLiteral`) without expanding environment variables. See the [policy reference](/docs/reference/easyp-yaml).
