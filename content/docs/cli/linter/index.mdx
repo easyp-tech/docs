@@ -24,16 +24,17 @@ issues:
 
 ## Presets and rule groups
 
-EasyP ships **44 lint rules** organized into **5 selectable rule groups**, which are combined into **4 `linters.default` presets**:
+EasyP ships **44 lint rules** organized into **5 selectable rule groups**, which are combined into **5 `linters.default` presets**:
 
 ### `linters.default` presets
 
 | Preset | Included groups | Rule count | Notes |
 | --- | --- | ---: | --- |
+| `NONE` | — | 0 | Whitelist mode: runs only rules and groups listed in `linters.enable` |
 | `MINIMAL` | `MINIMAL` | 5 | Package and directory layout, import cycles |
 | `BASIC` | `MINIMAL`, `BASIC` | 27 | Core style, syntax, naming, and language package consistency |
-| `STANDARD` | `MINIMAL`, `BASIC`, `DEFAULT` | 35 | Default when `linters.default` is omitted |
-| `COMMENTS` | `MINIMAL`, `BASIC`, `DEFAULT`, `COMMENTS` | 42 | Adds required documentation comments on declarations |
+| `STANDARD` | `MINIMAL`, `BASIC`, `STANDARD` | 35 | Default when `linters.default` is omitted |
+| `COMMENTS` | `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS` | 42 | Adds required documentation comments on declarations |
 
 ### Selectable rule groups
 
@@ -41,11 +42,11 @@ EasyP ships **44 lint rules** organized into **5 selectable rule groups**, which
 | --- | ---: | --- |
 | `MINIMAL` | 5 | `DIRECTORY_SAME_PACKAGE`, `PACKAGE_DEFINED`, `PACKAGE_DIRECTORY_MATCH`, `PACKAGE_SAME_DIRECTORY`, `PACKAGE_NO_IMPORT_CYCLE` |
 | `BASIC` | 22 | Naming conventions, import hygiene, `SYNTAX_SPECIFIED`, `FIELD_NOT_REQUIRED`, and per-language package options |
-| `DEFAULT` | 8 | File naming, enum prefix/suffix, package version suffix, service suffix, and standard RPC message names |
+| `STANDARD` | 8 | File naming, enum prefix/suffix, package version suffix, service suffix, and standard RPC message names |
 | `COMMENTS` | 7 | Leading comments on enums, enum values, fields, messages, oneofs, RPCs, and services |
 | `UNARY_RPC` | 2 | Opt-in via `linters.enable`: `RPC_NO_CLIENT_STREAMING` and `RPC_NO_SERVER_STREAMING` |
 
-`linters.enable`, `linters.disable`, and `issues.exclude_rules[].linters` accept both individual rule IDs and group keys (`MINIMAL`, `BASIC`, `DEFAULT`, `COMMENTS`, `UNARY_RPC`). Repetition is idempotent; disabling wins over enabling. Unknown names are rejected, even when repeated in both lists.
+`linters.enable`, `linters.disable`, and `issues.exclude_rules[].linters` accept both individual rule IDs and group keys (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, `UNARY_RPC`). Repetition is idempotent; disabling wins over enabling. Unknown names are rejected, even when repeated in both lists.
 
 Supported rule settings under `linters_settings` are `ENUM_ZERO_VALUE_SUFFIX.suffix` (default `NONE`) and `SERVICE_SUFFIX.suffix` (default `Service`). `linters.extends` loads a local or locked-module base before local adjustments; see [shared policies](/docs/guides/organization-lint-style).
 

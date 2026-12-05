@@ -24,16 +24,17 @@ issues:
 
 ## Пресеты и группы правил
 
-EasyP включает **44 правила линтинга**, разделённые на **5 выбираемых групп**, из которых собираются **4 пресета `linters.default`**:
+EasyP включает **44 правила линтинга**, разделённые на **5 выбираемых групп**, из которых собираются **5 пресетов `linters.default`**:
 
 ### Пресеты `linters.default`
 
 | Пресет | Входящие группы | Правил | Примечание |
 | --- | --- | ---: | --- |
+| `NONE` | — | 0 | Режим белого списка: работают только правила и группы из `linters.enable` |
 | `MINIMAL` | `MINIMAL` | 5 | Структура пакетов и каталогов, циклы импортов |
 | `BASIC` | `MINIMAL`, `BASIC` | 27 | Базовый стиль, синтаксис, именование и опции пакетов для языков |
-| `STANDARD` | `MINIMAL`, `BASIC`, `DEFAULT` | 35 | Пресет по умолчанию, если `linters.default` не задан |
-| `COMMENTS` | `MINIMAL`, `BASIC`, `DEFAULT`, `COMMENTS` | 42 | Добавляет обязательные комментарии к объявлениям |
+| `STANDARD` | `MINIMAL`, `BASIC`, `STANDARD` | 35 | Пресет по умолчанию, если `linters.default` не задан |
+| `COMMENTS` | `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS` | 42 | Добавляет обязательные комментарии к объявлениям |
 
 ### Выбираемые группы правил
 
@@ -41,11 +42,11 @@ EasyP включает **44 правила линтинга**, разделён�
 | --- | ---: | --- |
 | `MINIMAL` | 5 | `DIRECTORY_SAME_PACKAGE`, `PACKAGE_DEFINED`, `PACKAGE_DIRECTORY_MATCH`, `PACKAGE_SAME_DIRECTORY`, `PACKAGE_NO_IMPORT_CYCLE` |
 | `BASIC` | 22 | Соглашения об именах, чистота импортов, `SYNTAX_SPECIFIED`, `FIELD_NOT_REQUIRED` и согласованность языковых опций пакетов |
-| `DEFAULT` | 8 | Имена файлов, префиксы/суффиксы enum, версионный суффикс пакета, суффикс сервисов и стандартные имена сообщений RPC |
+| `STANDARD` | 8 | Имена файлов, префиксы/суффиксы enum, версионный суффикс пакета, суффикс сервисов и стандартные имена сообщений RPC |
 | `COMMENTS` | 7 | Комментарии перед объявлениями enum, значений enum, полей, сообщений, oneof, RPC и сервисов |
 | `UNARY_RPC` | 2 | Подключается отдельно через `linters.enable`: `RPC_NO_CLIENT_STREAMING` и `RPC_NO_SERVER_STREAMING` |
 
-Списки `linters.enable`, `linters.disable` и `issues.exclude_rules[].linters` принимают как имена отдельных правил, так и ключи групп (`MINIMAL`, `BASIC`, `DEFAULT`, `COMMENTS`, `UNARY_RPC`). Повторы идемпотентны; отключение приоритетнее включения. Неизвестные имена отклоняются с ошибкой, даже если указаны в обоих списках.
+Списки `linters.enable`, `linters.disable` и `issues.exclude_rules[].linters` принимают как имена отдельных правил, так и ключи групп (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, `UNARY_RPC`). Повторы идемпотентны; отключение приоритетнее включения. Неизвестные имена отклоняются с ошибкой, даже если указаны в обоих списках.
 
 Поддерживаются настройки в `linters_settings`: `ENUM_ZERO_VALUE_SUFFIX.suffix` (по умолчанию `NONE`) и `SERVICE_SUFFIX.suffix` (по умолчанию `Service`). `linters.extends` подключает локальную или закреплённую базу перед локальными изменениями; см. [общие политики](/ru/docs/guides/organization-lint-style).
 
