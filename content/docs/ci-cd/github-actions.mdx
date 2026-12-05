@@ -9,7 +9,7 @@ Run dependency verification, linting, breaking checks, and generation as separat
 
 This example assumes a root <code>protobuf.mod</code> and committed <code>protobuf.lock</code>, a root <code>easyp.yaml</code>, schemas in <code>proto</code>, and a root <code>easyp.gen.yaml</code> writing to tracked files under <code>gen</code>.
 
-The workflow below installs a pinned EasyP v1 release archive on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.0.0`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
+The workflow below installs a pinned EasyP v1 release with SHA-256 verification on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.0.0`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
 
 Local and bundled plugins cannot use a YAML <code>version</code> pin; their versions are controlled by the installed executables and EasyP binary. Remote plugins require a separate pinned semantic <code>version</code> in <code>easyp.gen.yaml</code>.
 
@@ -36,12 +36,7 @@ jobs:
 
       - name: Install EasyP v1
         run: |
-          ASSET="easyp-${EASYP_VERSION}-linux-amd64.tar.gz"
-          curl -fLO "https://github.com/easyp-tech/easyp/releases/download/v${EASYP_VERSION}/${ASSET}"
-          curl -fLO "https://github.com/easyp-tech/easyp/releases/download/v${EASYP_VERSION}/easyp-${EASYP_VERSION}-checksums.txt"
-          sha256sum --check --ignore-missing "easyp-${EASYP_VERSION}-checksums.txt"
-          tar -xzf "$ASSET"
-          sudo install "easyp-${EASYP_VERSION}-linux-amd64/easyp" /usr/local/bin/easyp
+          curl -fsSL https://easyp.tech/install.sh | sudo sh -s -- -b /usr/local/bin "v${EASYP_VERSION}"
           easyp --version
 
       - name: Validate configuration

@@ -1,13 +1,13 @@
 ---
 title: "Установка EasyP"
-description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew (macOS и Linux), Go 1.26.6+, архивы релизов или Docker."
+description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, скрипт установки, Docker, архивы релизов или Go 1.26.6+."
 ---
 
 Текущий стабильный релиз — EasyP v1. Все каналы ниже устанавливают v1; проекты на v0 переводятся командой [`easyp migrate`](/ru/docs/migration/easyp-v0).
 
 ## Установка CLI
 
-<Tabs items={["Homebrew", "Go install", "Binary Download", "Docker"]}>
+<Tabs items={["Homebrew", "Скрипт установки", "Docker", "Бинарный архив"]}>
   <Tab value="Homebrew">
     #### Homebrew
 
@@ -19,25 +19,39 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew (
 
     Системные пакеты для `apt`, `yum` и `pacman` запланированы.
   </Tab>
-  <Tab value="Go install">
-    #### Go toolchain
+  <Tab value="Скрипт установки">
+    #### Скрипт установки (Linux, macOS и CI/CD)
 
-    Для сборки v1 нужен **Go 1.26.6 или новее**:
+    Скачивает последний релиз, проверяет SHA-256 по файлу контрольных сумм релиза и устанавливает `easyp` и `easyp-mcp` в `~/.local/bin`:
 
     ```bash
-    go install github.com/easyp-tech/easyp/cmd/easyp@latest
-    go install github.com/easyp-tech/easyp/cmd/easyp-mcp@latest
+    curl -fsSL https://easyp.tech/install.sh | sh
     ```
 
-    <Callout type="warn">
-    `@latest` теперь выбирает EasyP v1. Если скрипт или репозиторий ещё рассчитаны на v0, явно закрепите `@v0.17.0` до завершения миграции.
-    </Callout>
+    В CI/CD закрепите точную версию и каталог установки:
+
+    ```bash
+    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.0.0
+    ```
+
+    Для работы готовых бинарников не требуются ни Go, ни `protoc`.
   </Tab>
-  <Tab value="Binary Download">
+  <Tab value="Docker">
+    Образ v1 CLI публикуется в GHCR под тегом `latest` и под точным тегом каждого релиза:
+
+    ```bash
+    docker run --rm -v "$PWD:/workspace" -w /workspace \
+      ghcr.io/easyp-tech/easyp:latest --version
+    ```
+
+    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.0.0`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, скрипт установки или архив.
+  </Tab>
+  <Tab value="Бинарный архив">
     Каждый архив релиза содержит `easyp` и `easyp-mcp`. Скачайте архив для своей ОС и архитектуры из [последнего релиза](https://github.com/easyp-tech/easyp/releases/latest) и проверьте его по контрольным суммам релиза. Для Linux amd64:
 
     ```bash
-    TAG=$(curl -fsSL https://api.github.com/repos/easyp-tech/easyp/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+    LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/easyp-tech/easyp/releases/latest)
+    TAG="${LATEST_URL##*/}"
     VERSION="${TAG#v}"
     ASSET="easyp-${VERSION}-linux-amd64.tar.gz"
     curl -fLO "https://github.com/easyp-tech/easyp/releases/download/${TAG}/${ASSET}"
@@ -49,32 +63,35 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew (
 
     Архивы для macOS используют `darwin`; для Windows используется `.zip` с бинарниками `.exe`. Для запуска готовых бинарников не требуются ни Go, ни `protoc`.
   </Tab>
-  <Tab value="Docker">
-    Образ v1 CLI публикуется в GHCR под тегом `latest` и под точным тегом каждого релиза:
-
-    ```bash
-    docker run --rm -v "$PWD:/workspace" -w /workspace \
-      ghcr.io/easyp-tech/easyp:latest --version
-    ```
-
-    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.0.0`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, Go install или архив.
-  </Tab>
 </Tabs>
 
 Подключите `easyp-mcp` в MCP-клиенте как stdio-сервер: он отдаёт справочник конфигурации v1 через `easyp_config_describe`.
+
+### Сборка из исходников (Go 1.26.6+)
+
+Если вы предпочитаете сборку из исходников вместо готовых бинарников, для v1 нужен **Go 1.26.6 или новее**:
+
+```bash
+go install github.com/easyp-tech/easyp/cmd/easyp@latest
+go install github.com/easyp-tech/easyp/cmd/easyp-mcp@latest
+```
+
+<Callout type="warn">
+`@latest` теперь выбирает EasyP v1. Если скрипт или репозиторий ещё рассчитаны на v0, явно закрепите `@v0.17.0` до завершения миграции.
+</Callout>
 
 ## Если нужно остаться на v0
 
 v0 доступен по точной версии — для проектов, которые ещё не мигрировали, или чтобы снять эталон перед миграцией:
 
 ```bash
-go install github.com/easyp-tech/easyp/cmd/easyp@v0.17.0
+curl -fsSL https://easyp.tech/install.sh | sh -s -- -b "$HOME/.local/bin" v0.17.0
 docker run --rm -v "$PWD:/workspace" -w /workspace ghcr.io/easyp-tech/easyp:v0.17.0 --version
 ```
 
 ## Предрелизы
 
-Ночные предрелизные сборки устанавливаются только по явному выбору и публикуются тегами `v1.X.Y-nightly.YYYYMMDD.N` на [GitHub Releases](https://github.com/easyp-tech/easyp/releases) и образами `ghcr.io/easyp-tech/easyp:<nightly-тег>`. Они ставятся исключительно по точному тегу (например, `go install github.com/easyp-tech/easyp/cmd/easyp@<nightly-тег>`) и никогда не обновляют Homebrew, Go `@latest` и Docker-образ `latest`.
+Ночные предрелизные сборки устанавливаются только по явному выбору и публикуются тегами `v1.X.Y-nightly.YYYYMMDD.N` на [GitHub Releases](https://github.com/easyp-tech/easyp/releases) и образами `ghcr.io/easyp-tech/easyp:<nightly-тег>`. Они ставятся исключительно по точному тегу (например, `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b "$HOME/.local/share/easyp-nightly/bin" <nightly-тег>`) и никогда не обновляют Homebrew, Go `@latest` и Docker-образ `latest`.
 
 ## Go modules: переход с v0 на v1
 

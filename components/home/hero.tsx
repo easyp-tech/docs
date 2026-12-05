@@ -21,9 +21,9 @@ export function Hero({ version = 'vX.X.X' }: { version?: string }) {
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const installOptions: InstallOption[] = [
-    { id: 'brew', label: 'brew', fullLabel: 'macOS / Linux (homebrew)', cmd: 'brew install easyp-tech/tap/easyp' },
-    { id: 'go', label: 'go', fullLabel: 'go Install (any OS)', cmd: 'go install github.com/easyp-tech/easyp/cmd/easyp@latest' },
-    { id: 'docker', label: 'docker', fullLabel: 'docker', cmd: 'docker pull ghcr.io/easyp-tech/easyp:latest' },
+    { id: 'brew', label: 'brew', fullLabel: 'macOS / Linux (Homebrew)', cmd: 'brew install easyp-tech/tap/easyp' },
+    { id: 'script', label: 'curl', fullLabel: 'Linux, macOS & CI (script)', cmd: 'curl -fsSL https://easyp.tech/install.sh | sh' },
+    { id: 'docker', label: 'docker', fullLabel: 'Docker', cmd: 'docker pull ghcr.io/easyp-tech/easyp:latest' },
   ]
 
   const activeOption = installOptions.find((o) => o.id === installMethod) || installOptions[0]
@@ -34,15 +34,8 @@ export function Hero({ version = 'vX.X.X' }: { version?: string }) {
 
     if (platform.includes('mac') || userAgent.includes('mac')) {
       setInstallMethod('brew')
-    } else if (
-      platform.includes('linux') ||
-      userAgent.includes('linux') ||
-      platform.includes('win') ||
-      userAgent.includes('win')
-    ) {
-      setInstallMethod('go')
     } else {
-      setInstallMethod('go')
+      setInstallMethod('script')
     }
 
     const handleClickOutside = (event: MouseEvent) => {
