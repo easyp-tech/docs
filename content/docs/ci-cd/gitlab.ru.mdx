@@ -3,6 +3,44 @@ title: "GitLab CI"
 description: "Запуск проверок конфигурации, зависимостей в режиме frozen, линтинга, breaking changes и генерации кода EasyP v1 в GitLab CI."
 ---
 
+## Готовый шаблон (`include: remote`)
+
+Подключите официальные шаблоны EasyP v1 для GitLab CI на любом инстансе GitLab CE/EE или GitLab.com и наследуйте `.easyp:validate-config`, `.easyp:lint`, `.easyp:breaking` и `.easyp:generate`:
+
+~~~yaml
+include:
+  - remote: 'https://easyp.tech/ci/gitlab.yml'
+
+variables:
+  EASYP_VERSION: "v1.0.0"
+  EASYP_PROTO_PATH: "proto"
+  EASYP_GEN_CHECK_PATH: "gen"
+
+stages: [validate]
+
+proto:validate-config:
+  stage: validate
+  extends: .easyp:validate-config
+
+proto:lint:
+  stage: validate
+  extends: .easyp:lint
+
+proto:breaking:
+  stage: validate
+  extends: .easyp:breaking
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+proto:generate:
+  stage: validate
+  extends: .easyp:generate
+~~~
+
+Если для генерации нужны локальные плагины `protoc-gen-*`, переопределите `image:` в `proto:generate` на образ с нужным языковым тулчейном — `before_script` шаблона сам установит `EASYP_VERSION` через `https://easyp.tech/install.sh`, если `easyp` отсутствует в образе. Для закрытых контуров и GitLab 16+ CI/CD Components отзеркальте [`easyp-tech/actions`](https://github.com/easyp-tech/actions) и подключайте компоненты из каталога `templates/`.
+
+## Автономный `.gitlab-ci.yml`
+
 Используйте закреплённый образ EasyP v1, например `ghcr.io/easyp-tech/easyp:v1.0.0` (или собственный образ на его базе с нужными локальными бинарниками `protoc-gen-*`; для удалённых и 15 встроенных WASM-плагинов дополнительные бинарники не требуются). Конфиги и `protobuf.lock` должны быть закоммичены. Здесь показан один модуль с generation-конфигом в корне; в монорепозитории команды модулей запускаются для каждого модуля, а проекты генерации выбираются явно через `--project` или `--all`.
 
 ~~~yaml
@@ -18,6 +56,7 @@ stages: [validate]
 contracts:
   stage: validate
   script:
+    - export PATH="/:$PATH"
     - easyp validate-config
     - easyp mod download --frozen
     - easyp lint --frozen

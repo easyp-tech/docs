@@ -13,7 +13,53 @@ The workflow below installs a pinned EasyP v1 release with SHA-256 verification 
 
 Local and bundled plugins cannot use a YAML <code>version</code> pin; their versions are controlled by the installed executables and EasyP binary. Remote plugins require a separate pinned semantic <code>version</code> in <code>easyp.gen.yaml</code>.
 
-## Pull Request Workflow
+## Official GitHub Actions (`easyp-tech/actions`)
+
+The [official EasyP GitHub Actions](https://github.com/easyp-tech/actions) install and cache SHA-256-verified EasyP binaries across Linux, macOS, and Windows runners, run `--frozen` automatically when `protobuf.lock` is present, and emit inline PR annotations for config validation, linting, and breaking changes:
+
+~~~yaml
+name: protobuf-ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  EASYP_VERSION: "v1.0.0"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: easyp-tech/actions/setup@v1
+        with:
+          version: ${{ env.EASYP_VERSION }}
+
+      - uses: easyp-tech/actions/validate-config@v1
+
+      - uses: easyp-tech/actions/lint@v1
+        with:
+          directory: proto
+
+      - uses: easyp-tech/actions/breaking@v1
+        with:
+          directory: proto
+          against: origin/${{ github.base_ref }}
+
+      - uses: easyp-tech/actions/generate@v1
+        with:
+          check-path: gen
+~~~
+
+## Direct CLI Workflow (without composite actions)
+
+If you prefer explicit shell steps instead of composite actions:
 
 ~~~yaml
 name: protobuf-ci
