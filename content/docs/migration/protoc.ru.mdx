@@ -13,7 +13,7 @@ module github.com/acme/contracts
 roots proto
 ~~~
 
-Путь <code>proto/hello/v1/hello.proto</code> имеет import-имя <code>hello/v1/hello.proto</code>. Если прежний вызов <code>protoc</code> компилировал только часть файлов или подкаталогов внутри корня, сохраните ту же выборку в <code>easyp.gen.yaml</code> через <code>generate.paths</code>, <code>generate.packages</code> или объекты (`{ module, paths, packages }`) в <code>generate.modules</code>, не меняя корни импортов.
+Путь <code>proto/hello/v1/hello.proto</code> имеет import-имя <code>hello/v1/hello.proto</code>. Если прежний вызов <code>protoc</code> компилировал только часть файлов или подкаталогов внутри корня, сохраните ту же выборку в <code>easyp.gen.yaml</code> через <code>inputs.paths</code>, <code>inputs.packages</code> или объекты (`{ module, paths, packages }`) в <code>inputs.modules</code>, не меняя корни импортов.
 
 ## Генерация
 

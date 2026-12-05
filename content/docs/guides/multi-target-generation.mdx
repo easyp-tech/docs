@@ -7,17 +7,20 @@ Go services and TypeScript clients can consume the same Protocol Buffer schemas 
 
 ## Project Architecture & Configuration
 
-This example has modules at <code>proto/user</code> and <code>proto/order</code>, each with its own <code>protobuf.mod</code>. The backend selects both modules; the frontend selects only the user module. Paths in <code>generate.modules</code> are relative to the repository root.
+This example has modules at <code>proto/user</code> and <code>proto/order</code>, each with its own <code>protobuf.mod</code>. The backend selects both modules; the frontend selects only the user module. Paths in <code>inputs.modules</code> are relative to the repository root.
 
 ### Backend project
 
 ~~~yaml
 # backend/easyp.gen.yaml
 version: v1
-generate:
+inputs:
   modules:
     - proto/user
     - proto/order
+managed:
+  go:
+    package_prefix: github.com/acme/app/backend/gen/go
 plugins:
   - name: go
     out: ./gen/go
@@ -28,9 +31,6 @@ plugins:
     opts:
       paths: source_relative
       require_unimplemented_servers: false
-options:
-  go:
-    package_prefix: github.com/acme/app/backend/gen/go
 ~~~
 
 Install the required <code>protoc-gen-go</code> and <code>protoc-gen-go-grpc</code> executables in the build environment. Control their versions there; a local plugin cannot declare <code>version</code> in this file.
@@ -40,7 +40,7 @@ Install the required <code>protoc-gen-go</code> and <code>protoc-gen-go-grpc</co
 ~~~yaml
 # frontend/easyp.gen.yaml
 version: v1
-generate:
+inputs:
   modules:
     - proto/user
 plugins:
@@ -59,18 +59,18 @@ An ancestor generator file can supply a Go package prefix:
 ~~~yaml
 # easyp.gen.yaml at the repository root
 version: v1
-options:
+managed:
   go:
     package_prefix: github.com/acme/app/gen/go
 ~~~
 
-The nearest explicit <code>options.go.package_prefix</code> wins. The backend above overrides this value. This inheritance does not copy <code>generate</code> or <code>plugins</code> into child projects. The prefix sets <code>go_package</code>; full managed mode is configured separately through <code>generate.managed</code>.
+The nearest explicit <code>managed.go.package_prefix</code> wins. The backend above overrides this value. This inheritance does not copy <code>inputs</code>, other <code>managed</code> rules, or <code>plugins</code> into child projects. The prefix sets <code>go_package</code> without turning on other language defaults unless full <code>managed</code> mode is active.
 
 ## Key Configuration Elements
 
-- <code>generate.modules</code> accepts plain module strings (local paths or canonical module identities) or module objects (`{ module, paths, packages }`) with per-module source filters intersected with global filters. With no list, generation uses the nearest enclosing module, or the project directory when no manifest exists.
-- <code>generate.paths</code> selects literal files or directory subtrees relative to each selected module directory (usable with or without <code>generate.modules</code>).
-- <code>generate.packages</code> selects exact protobuf package names, not prefixes or globs. Empty selects all source files.
+- <code>inputs.modules</code> accepts plain module strings (local paths or canonical module identities) or module objects (`{ module, paths, packages }`) with per-module source filters intersected with global filters. With no list, generation uses the nearest enclosing module, or the project directory when no manifest exists.
+- <code>inputs.paths</code> selects literal files or directory subtrees relative to each selected module directory (usable with or without <code>inputs.modules</code>).
+- <code>inputs.packages</code> selects exact protobuf package names, not prefixes or globs. Empty selects all source files.
 - Each plugin selects exactly one source: <code>name</code>, <code>path</code>, <code>command</code>, or <code>remote</code>, and requires <code>out</code>.
 - <code>opts</code> accepts a map or a list of option strings. <code>with_imports: true</code> also generates transitive imports for that plugin.
 
@@ -109,31 +109,31 @@ For a module containing <code>private.v1</code> and <code>public.v1</code> packa
 ~~~yaml
 # private.easyp.gen.yaml
 version: v1
-generate:
+inputs:
   packages: [private.v1]
+managed:
+  go:
+    package_prefix: github.com/acme/app/gen/go
 plugins:
   - name: go
     out: ./gen/go
     opts:
       paths: source_relative
-options:
-  go:
-    package_prefix: github.com/acme/app/gen/go
 ~~~
 
 ~~~yaml
 # public.easyp.gen.yaml
 version: v1
-generate:
+inputs:
   packages: [public.v1]
+managed:
+  go:
+    package_prefix: github.com/acme/app/gen/go
 plugins:
   - name: go
     out: ./gen/go
     opts:
       paths: source_relative
-options:
-  go:
-    package_prefix: github.com/acme/app/gen/go
 ~~~
 
 Run each profile from that directory with command-local <code>--config</code> (or the short alias <code>easyp g</code>):

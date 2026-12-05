@@ -105,8 +105,8 @@ plugins:
 | `plugins[].remote` (`buf.build/<owner>/<plugin>:<version>`) | `plugins[].remote` (`<host>/<group>/<name>`) + `plugins[].version` (`vX.Y.Z`) |
 | `plugins[].opt` (строка или список) | `plugins[].opts` (карта или список строк) |
 | `plugins[].out` | `plugins[].out` |
-| `inputs` | Корни модуля в `protobuf.mod`, при необходимости суженные через `generate.modules` / `generate.paths` / `generate.packages` |
-| managed mode | `generate.managed` — см. [Генератор](/ru/docs/cli/generator) |
+| `inputs` | Корни модуля в `protobuf.mod`, при необходимости суженные через `inputs.modules` / `inputs.paths` / `inputs.packages` |
+| managed mode | корневой `managed` (`enabled`, `go.package_prefix`, `disable`, `override`) — см. [Генератор](/ru/docs/cli/generator) |
 
 ## 4. CI
 

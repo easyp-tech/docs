@@ -13,7 +13,7 @@ module github.com/acme/contracts
 roots proto
 ~~~
 
-A file at <code>proto/hello/v1/hello.proto</code> has the import name <code>hello/v1/hello.proto</code>. If your previous <code>protoc</code> invocation compiled only a subset of files or subdirectories under a root, preserve that exact scope in <code>easyp.gen.yaml</code> using <code>generate.paths</code>, <code>generate.packages</code>, or module objects (`{ module, paths, packages }`) under <code>generate.modules</code> without changing import roots.
+A file at <code>proto/hello/v1/hello.proto</code> has the import name <code>hello/v1/hello.proto</code>. If your previous <code>protoc</code> invocation compiled only a subset of files or subdirectories under a root, preserve that exact scope in <code>easyp.gen.yaml</code> using <code>inputs.paths</code>, <code>inputs.packages</code>, or module objects (`{ module, paths, packages }`) under <code>inputs.modules</code> without changing import roots.
 
 ## Generation
 

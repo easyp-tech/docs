@@ -16,7 +16,7 @@ EasyP v1 replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock` with three focused 
 | `buf.yaml` (`modules`, `deps`) | `protobuf.mod` | Canonical Git `module`, `roots`, `require`, and local `replace` directives |
 | `buf.lock` | `protobuf.lock` | Locked Git commit SHAs, selective `dirhash.Hash1` digests, and BSR compatibility bindings |
 | `buf.yaml` (`lint`, `breaking`) | `easyp.yaml` | 44 lint rules (`NONE`/`MINIMAL`/`BASIC`/`STANDARD`/`COMMENTS`) and 69 breaking rules (`FILE`/`PACKAGE`/`WIRE_JSON`/`WIRE`) |
-| `buf.gen.yaml` | `easyp.gen.yaml` | `generate` (`modules`, `paths`, `packages`, `managed`), `options.go.package_prefix`, and `plugins` (`name`/`path`/`command`/`remote`) |
+| `buf.gen.yaml` | `easyp.gen.yaml` | `inputs` (`modules`, `paths`, `packages`), `managed` (`enabled`, `go.package_prefix`, `disable`, `override`), and `plugins` (`name`/`path`/`command`/`remote`) |
 | `buf dep update` | `easyp mod tidy` | Reconciles `protobuf.mod` via MVS and writes `protobuf.lock` |
 | `buf lint` | `easyp lint` | Runs effective `easyp.yaml` lint policy |
 | `buf breaking --against .git#branch=main` | `easyp breaking --against main` | Compares against any local Git branch, tag, or commit SHA |
@@ -48,11 +48,11 @@ breaking:
   categories: [FILE]
 ```
 
-3. **Create `easyp.gen.yaml`** for code generation (use `generate.paths`, `generate.packages`, or `{ module, paths, packages }` entries under `generate.modules` to mirror Buf path/package filters):
+3. **Create `easyp.gen.yaml`** for code generation (use `inputs.paths`, `inputs.packages`, or `{ module, paths, packages }` entries under `inputs.modules` to mirror Buf path/package filters):
 
 ```yaml
 version: v1
-generate:
+inputs:
   modules: [github.com/acme/contracts]
 plugins:
   - remote: plugins.easyp.tech/protocolbuffers/go

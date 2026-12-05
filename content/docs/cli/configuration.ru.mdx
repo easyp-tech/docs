@@ -31,7 +31,7 @@ easyp breaking --path proto --against main
 
 ## Явный режим frozen
 
-Используйте <code>--frozen</code>, когда сборка должна опираться на сохранённый граф зависимостей. По умолчанию флаг выключен; <code>CI=true</code> его не включает. Каждому выбранному native-модулю, чей граф зависимостей используется, нужны <code>protobuf.mod</code> и <code>protobuf.lock</code>, в том числе пустой lock при отсутствии зависимостей. Явный путь от workspace в <code>generate.modules</code> использует манифест и lock выбранного модуля; каталогу только с <code>easyp.gen.yaml</code> отдельная пара не нужна. Выбор зависимости по идентификатору по-прежнему требует манифест и lock потребителя. Описанный ниже запуск исходников без манифеста доступен только без frozen.
+Используйте <code>--frozen</code>, когда сборка должна опираться на сохранённый граф зависимостей. По умолчанию флаг выключен; <code>CI=true</code> его не включает. Каждому выбранному native-модулю, чей граф зависимостей используется, нужны <code>protobuf.mod</code> и <code>protobuf.lock</code>, в том числе пустой lock при отсутствии зависимостей. Явный путь от workspace в <code>inputs.modules</code> использует манифест и lock выбранного модуля; каталогу только с <code>easyp.gen.yaml</code> отдельная пара не нужна. Выбор зависимости по идентификатору по-прежнему требует манифест и lock потребителя. Описанный ниже запуск исходников без манифеста доступен только без frozen.
 
 ~~~bash
 easyp --frozen generate
@@ -78,9 +78,9 @@ Frozen отклоняет все корневые <code>replace</code>, даже
 | <code>EASYP_INIT_DIR</code> | Каталог по умолчанию для <code>easyp init --dir</code> |
 | <code>EASYPPATH</code> | Родительский каталог локального кеша модулей (по умолчанию <code>$HOME/.easyp</code>) |
 
-По умолчанию <code>generate</code> выбирает ближайший <code>easyp.gen.yaml</code> в текущем или родительском каталоге workspace. Для одного файла с другим именем используйте <code>easyp generate --config private.easyp.gen.yaml</code>. <code>--project</code> можно повторять для нескольких явных потребителей. <code>--all</code> отдельно включает рекурсивный выбор внутри каталога запуска. <code>--config</code>, <code>--project</code> и <code>--all</code> — взаимоисключающие режимы выбора. <code>--workspace</code> задаёт границу для путей модулей и наследования; по умолчанию используется ближайший Git-репозиторий или охватывающие файлы EasyP. Модули и корни исходников берутся из <code>protobuf.mod</code>; <code>generate.paths</code> и <code>generate.packages</code> фильтруют исходники выбранных модулей. Флагов <code>generate --path</code> и <code>generate --root</code> нет.
+По умолчанию <code>generate</code> выбирает ближайший <code>easyp.gen.yaml</code> в текущем или родительском каталоге workspace. Для одного файла с другим именем используйте <code>easyp generate --config private.easyp.gen.yaml</code>. <code>--project</code> можно повторять для нескольких явных потребителей. <code>--all</code> отдельно включает рекурсивный выбор внутри каталога запуска. <code>--config</code>, <code>--project</code> и <code>--all</code> — взаимоисключающие режимы выбора. <code>--workspace</code> задаёт границу для путей модулей и наследования; по умолчанию используется ближайший Git-репозиторий или охватывающие файлы EasyP. Модули и корни исходников берутся из <code>protobuf.mod</code>; <code>inputs.paths</code> и <code>inputs.packages</code> фильтруют исходники выбранных модулей. Флагов <code>generate --path</code> и <code>generate --root</code> нет.
 
-<code>--descriptor_set_out</code> объединяет совместимые графы в один файл; <code>--descriptor_set_out_dir</code> создаёт независимый файл для каждой пары проект/модуль. Флаги взаимоисключающие, пути считаются от каталога запуска. <code>--include_imports</code> по умолчанию равен false и влияет только на экспорт. <code>plugins[].with_imports</code> также по умолчанию равен false, но отдельно включает генерацию импортов для конкретного плагина. <code>options.go.package_prefix</code> меняет только Go; полный managed mode требует явного <code>generate.managed.enabled: true</code>.
+<code>--descriptor_set_out</code> объединяет совместимые графы в один файл; <code>--descriptor_set_out_dir</code> создаёт независимый файл для каждой пары проект/модуль. Флаги взаимоисключающие, пути считаются от каталога запуска. <code>--include_imports</code> по умолчанию равен false и влияет только на экспорт. <code>plugins[].with_imports</code> также по умолчанию равен false, но отдельно включает генерацию импортов для конкретного плагина. <code>managed.go.package_prefix</code> меняет только Go; полный managed mode включается автоматически при непустом <code>managed.override</code> (или <code>managed.disable</code> без <code>go.package_prefix</code>) либо явно через <code>managed.enabled: true</code>.
 
 <code>lint</code> и <code>breaking</code> читают <code>easyp.yaml</code> версии v1. Для импортов они используют корни ближайшего модуля и его зафиксированных или локальных зависимостей. Политика может существовать без <code>protobuf.mod</code>; тогда используются проверяемые файлы и встроенные импорты.
 
@@ -131,7 +131,7 @@ require github.com/acme/shared v1.2.0
 ~~~yaml
 # easyp.gen.yaml
 version: v1
-generate:
+inputs:
   modules: [github.com/acme/contracts]
 plugins:
   - name: go

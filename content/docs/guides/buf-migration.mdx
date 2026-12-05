@@ -15,7 +15,7 @@ This guide maps Buf configuration to the EasyP v1 files and commands. Review eac
 | <code>buf.yaml</code> (lint section) | <code>easyp.yaml</code> (linters) | Uses presets and rule lists; each policy section comes whole from its nearest definition. <code>extends</code> explicitly loads a section base from a local file or an existing locked module. |
 | <code>buf.yaml</code> (breaking section) | <code>easyp.yaml</code> (breaking) | Explicit git baseline comparison (e.g. <code>main</code> or <code>git:main</code>). |
 | <code>buf.gen.yaml</code> | <code>easyp.gen.yaml</code> | Resides at consumer project level; selects modules (string or `{ module, paths, packages }`) plus optional global `paths`/`packages`. |
-| <code>buf.gen.yaml</code> (managed) | <code>easyp.gen.yaml</code> (generate.managed) | Explicit managed mode; <code>options.go.package_prefix</code> is a separate Go-only convenience. |
+| <code>buf.gen.yaml</code> (managed) | <code>easyp.gen.yaml</code> (managed) | Top-level managed mode (auto-enabled when `override` is set); <code>managed.go.package_prefix</code> is a Go-only convenience with monorepo inheritance. |
 | <code>buf.lock</code> | <code>protobuf.lock</code> | Includes Git commit SHAs and content hashes. |
 | <code>buf dep update</code> | <code>easyp mod tidy</code> | Resolves declared requirements with MVS and writes the lock; review version updates separately. |
 | <code>buf lint</code> | <code>easyp lint</code> | Cascades through nearest <code>easyp.yaml</code>. |
@@ -72,7 +72,7 @@ Replace legacy <code>inputs</code> blocks with module selection. In this example
 # backend/easyp.gen.yaml
 version: v1
 
-generate:
+inputs:
   modules:
     - .
 
@@ -83,7 +83,7 @@ plugins:
       paths: source_relative
 ~~~
 
-The local <code>go</code> plugin requires <code>protoc-gen-go</code> in the build environment (or use <code>remote: plugins.easyp.tech/protocolbuffers/go</code> with a pinned <code>version</code>). Fix local plugin versions in the environment; local plugins reject a YAML <code>version</code>. Use <code>generate.paths</code>, <code>generate.packages</code>, or object entries (`{ module, paths, packages }`) in <code>generate.modules</code> to narrow generation targets without changing import roots.
+The local <code>go</code> plugin requires <code>protoc-gen-go</code> in the build environment (or use <code>remote: plugins.easyp.tech/protocolbuffers/go</code> with a pinned <code>version</code>). Fix local plugin versions in the environment; local plugins reject a YAML <code>version</code>. Use <code>inputs.paths</code>, <code>inputs.packages</code>, or object entries (`{ module, paths, packages }`) in <code>inputs.modules</code> to narrow generation targets without changing import roots.
 
 ### Step 5: Tidy and Verify
 
