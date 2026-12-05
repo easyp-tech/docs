@@ -56,7 +56,6 @@ stages: [validate]
 contracts:
   stage: validate
   script:
-    - export PATH="/:$PATH"
     - easyp validate-config
     - easyp mod download --frozen
     - easyp lint --frozen

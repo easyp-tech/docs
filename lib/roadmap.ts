@@ -2,7 +2,7 @@ import type { AppLocale } from './i18n'
 
 /**
  * The public roadmap. Statuses were checked against releases and merged PRs on
- * 2026-11-28: "shipped" means in a published release, "now" means being worked
+ * 2026-12-05: "shipped" means in a published release, "now" means being worked
  * on or merged but not yet released. Order inside "next" is the order of work;
  * there are no dates on purpose.
  */
@@ -54,7 +54,7 @@ const en = {
   shippedBody: 'Released and available today, newest first.',
   shipped: [
     {
-      date: '2026-11-28',
+      date: '2026-12-05',
       product: 'cli',
       version: 'v1.0.0',
       title: 'easyp 1.0 stable',
@@ -62,12 +62,20 @@ const en = {
       url: 'https://github.com/easyp-tech/easyp/releases',
     },
     {
-      date: '2026-11-27',
+      date: '2026-12-04',
       product: 'cli',
-      version: 'v0.1.1',
+      version: 'v0.2.0',
       title: 'easyprotoc — pure-Go Protobuf compiler',
-      body: 'EasyP’s own pure-Go Protobuf compiler replacing protocompile and go-protoparser across lint, breaking, and generate, with Protobuf Editions 2023 support and zero external protoc dependency.',
-      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.1.1',
+      body: 'EasyP’s own pure-Go Protobuf compiler replacing protocompile and go-protoparser across lint, breaking, and generate — with proto2, proto3, and Protobuf Editions 2023 support, protoc 36.2 descriptor parity, and zero external protoc dependency.',
+      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.2.0',
+    },
+    {
+      date: '2026-12-03',
+      product: 'mcp',
+      version: 'v1.1.0',
+      title: 'protoc-gen-mcp 1.1: Swift target',
+      body: 'Swift 6.2+ target on the official MCP Swift SDK, bringing Swift to full parity alongside Go, Python, TypeScript, Java and Kotlin across tools, resources, prompts, OAuth and MCP Apps metadata.',
+      url: 'https://github.com/easyp-tech/protoc-gen-mcp/releases/tag/v1.1.0',
     },
     {
       date: '2026-11-20',
@@ -205,7 +213,6 @@ const en = {
       product: 'mcp',
       tagline: 'Any proto service → an MCP server',
       now: [
-        { title: 'Swift target', body: 'Merged; ships in the next release.' },
         { title: 'Long tool names', body: 'Shortened to 64 characters with a hash instead of failing generation.' },
         { title: 'Every language checked in CI with MCP Inspector' },
       ],
@@ -276,7 +283,7 @@ const ru: typeof en = {
   shippedBody: 'Вышло и доступно уже сейчас, от новых к старым.',
   shipped: [
     {
-      date: '2026-11-28',
+      date: '2026-12-05',
       product: 'cli',
       version: 'v1.0.0',
       title: 'Стабильный easyp 1.0',
@@ -284,12 +291,20 @@ const ru: typeof en = {
       url: 'https://github.com/easyp-tech/easyp/releases',
     },
     {
-      date: '2026-11-27',
+      date: '2026-12-04',
       product: 'cli',
-      version: 'v0.1.1',
+      version: 'v0.2.0',
       title: 'easyprotoc — собственный Protobuf-компилятор на Go',
-      body: 'Собственный pure-Go компилятор Protobuf, заменивший protocompile и go-protoparser в lint, breaking и generate — с поддержкой Protobuf Editions 2023 и без внешней зависимости от protoc.',
-      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.1.1',
+      body: 'Собственный pure-Go компилятор Protobuf, заменивший protocompile и go-protoparser в lint, breaking и generate — с поддержкой proto2, proto3 и Protobuf Editions 2023, паритетом дескрипторов с protoc 36.2 и без внешней зависимости от protoc.',
+      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.2.0',
+    },
+    {
+      date: '2026-12-03',
+      product: 'mcp',
+      version: 'v1.1.0',
+      title: 'protoc-gen-mcp 1.1: поддержка Swift',
+      body: 'Генерация под Swift 6.2+ на официальном MCP Swift SDK — полный паритет с Go, Python, TypeScript, Java и Kotlin по tools, resources, prompts, OAuth и метаданным MCP Apps.',
+      url: 'https://github.com/easyp-tech/protoc-gen-mcp/releases/tag/v1.1.0',
     },
     {
       date: '2026-11-20',
@@ -433,7 +448,6 @@ const ru: typeof en = {
       product: 'mcp',
       tagline: 'Любой proto-сервис → MCP-сервер',
       now: [
-        { title: 'Swift', body: 'Уже в основной ветке, выйдет в следующем релизе.' },
         { title: 'Длинные имена инструментов', body: 'Сокращаются до 64 символов с хешем, а не роняют генерацию.' },
         { title: 'Каждый язык проверяется в CI через MCP Inspector' },
       ],
