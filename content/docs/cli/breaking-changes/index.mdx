@@ -8,10 +8,10 @@ description: "Compare protobuf schemas with a Git baseline and revision-local de
 ```yaml
 version: v1
 breaking:
-  baseline: git:main
+  baseline: main
   categories: [FILE]
   ignore_unstable: true
-  ignore: [experimental]
+  ignore: [experimental, "**/*_internal.proto"]
 ```
 
 ```bash
@@ -31,13 +31,13 @@ easyp breaking --frozen --path proto --against main
 
 Precedence is explicit `--against`, then `breaking.baseline`, then `master`. Even explicit `--against master` overrides configuration. An empty or whitespace-only flag is an error; a missing explicit Git baseline never falls back to the configured one.
 
-The baseline can name a local branch, a lightweight or annotated tag, a full commit SHA, or another locally resolvable Git revision such as `HEAD`. Required refs and objects must already be present in the checkout. A bare branch name takes precedence over an identically named tag; use `refs/tags/v1.2.0` to select the tag explicitly. In YAML use `git:refs/tags/v1.2.0`; for the CLI pass `--against refs/tags/v1.2.0` without a `git:` or `git-ref=` prefix.
+The baseline can name a local branch, a lightweight or annotated tag, a full commit SHA, or another locally resolvable Git revision such as `HEAD`. Required refs and objects must already be present in the checkout. A bare branch name takes precedence over an identically named tag; use `refs/tags/v1.2.0` to select the tag explicitly. Write the ref directly in both YAML (`baseline: refs/tags/v1.2.0`) and the CLI (`--against refs/tags/v1.2.0`); an optional `git:` prefix (such as `git:main`) is also accepted in YAML.
 
-`--path` selects a file or directory relative to the scan root; `--root` changes that root from the policy directory. Checked file identities remain repository-relative. `breaking.ignore` excludes directories; vendored sources are excluded from targets.
+`--path` selects a file or directory relative to the scan root; `--root` changes that root from the policy directory. Checked file identities remain repository-relative. `breaking.ignore` excludes matching paths, directories, or globs; vendored sources are excluded from targets.
 
 Directory and file symlinks select their canonical repository paths, including a deleted suffix beneath an existing directory. Selecting an alias does not skip changes visible through the original path. Targets outside the repository are rejected.
 
-`breaking.ignore` paths are relative to the file supplying the effective `breaking` section, not the Git root or `--root`. For example, `ignore: [generated]` in `api/easyp.yaml` excludes `api/generated`, including when that section is inherited. Entries must be nonempty local relative paths; absolute paths and paths escaping the policy directory or repository are rejected.
+`breaking.ignore` paths are relative to the file supplying the effective `breaking` section, not the Git root or `--root`. For example, `ignore: [generated]` in `api/easyp.yaml` excludes `api/generated`, including when that section is inherited. It supports the same glob syntax as `linters.ignore` (`*`, `?`, `[]`, and complete `**` segments; literal directories cover their subtree, and literal `.proto` files match exactly), skips matches in both revisions, and keeps ignored files importable. Entries must be nonempty local relative patterns; absolute paths, backslashes, malformed globs, and paths escaping the policy directory or repository are rejected.
 
 Policies come from current configuration. Each nearest defined `breaking` section applies as a whole; nested policies may select different baselines. Repeated identical findings are emitted once.
 

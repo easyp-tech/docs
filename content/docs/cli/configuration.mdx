@@ -144,7 +144,7 @@ version: v1
 linters:
   default: STANDARD
 breaking:
-  baseline: git:main
+  baseline: main
 ~~~
 
 For the exact fields and current limits, use the linked reference pages above.
@@ -155,4 +155,4 @@ For the exact fields and current limits, use the linked reference pages above.
 
 <code>init</code> never opens a hidden controlling terminal behind redirected input or output. Supply <code>--module</code> when no identity can be read locally. An origin-based identity comes from the declared Git remote URL, before transport-only <code>insteadOf</code> rewriting. Overwriting a different existing configuration requires terminal confirmation; piped answers are not accepted.
 
-Policy syntax and supported setting names are checked by execution as well as <code>validate-config</code>. A nonempty breaking baseline must have the <code>git:</code> prefix. Lint groups checked files by effective policy and module while preserving per-file exclusions and diagnostic order.
+Policy syntax and supported setting names are checked by execution as well as <code>validate-config</code>. A nonempty breaking baseline accepts a Git ref directly or with the optional <code>git:</code> prefix. Lint groups checked files by effective policy and module while preserving per-file exclusions and diagnostic order.
