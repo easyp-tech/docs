@@ -11,15 +11,16 @@ description: "Checks that every enum value numbered 0 ends with the configured s
 - **Group:** `STANDARD`
 - **Included in presets (`linters.default`):** `STANDARD`, `COMMENTS`
 
-This rule checks that every enum value with number `0` ends with `_NONE` or a custom suffix configured via `linters_settings.ENUM_ZERO_VALUE_SUFFIX.suffix` (with or without a leading underscore).
+This rule checks that every enum value with number `0` ends with `_NONE` or a custom suffix configured via `linters.settings.ENUM_ZERO_VALUE_SUFFIX.suffix` (with or without a leading underscore).
 
 ## Configuration
 
 ```yaml
 version: v1
-linters_settings:
-  ENUM_ZERO_VALUE_SUFFIX:
-    suffix: UNSPECIFIED
+linters:
+  settings:
+    ENUM_ZERO_VALUE_SUFFIX:
+      suffix: UNSPECIFIED
 ```
 
 ## Examples

@@ -11,15 +11,16 @@ description: "Checks that all service names end with the configured suffix (defa
 - **Group:** `STANDARD`
 - **Included in presets (`linters.default`):** `STANDARD`, `COMMENTS`
 
-This rule checks that all `service` names end with `Service` or a custom suffix configured via `linters_settings.SERVICE_SUFFIX.suffix`.
+This rule checks that all `service` names end with `Service` or a custom suffix configured via `linters.settings.SERVICE_SUFFIX.suffix`.
 
 ## Configuration
 
 ```yaml
 version: v1
-linters_settings:
-  SERVICE_SUFFIX:
-    suffix: API
+linters:
+  settings:
+    SERVICE_SUFFIX:
+      suffix: API
 ```
 
 ## Examples
