@@ -51,7 +51,7 @@ version: v1
       description: "База из локальной ссылки ./ или ../ либо объявленного закреплённого модуля с необязательным #путь-политики. Локальные значения приоритетнее базы.",
       type: "string"
     },
-    "linters-settings": {
+    "linters_settings": {
       description: "Поддерживаются ENUM_ZERO_VALUE_SUFFIX.suffix и SERVICE_SUFFIX.suffix.",
       type: "object"
     },
@@ -59,15 +59,15 @@ version: v1
       description: "Настройки отчётов об ошибках и правила исключения по путям.",
       type: "object"
     },
-    "issues.exclude-rules": {
+    "issues.exclude_rules": {
       description: "Подавляет выбранные правила/группы на совпавших путях. Пустой или отсутствующий linters подавляет все замечания в совпавших файлах; полностью пустое правило явно исключает все файлы эффективной секции issues.",
       type: "object[]"
     },
-    "issues.exclude-rules[].path": {
+    "issues.exclude_rules[].path": {
       description: "Путь относительно файла, задающего секцию issues. Поддерживает *, ?, [] и полные сегменты **; буквальный каталог охватывает поддерево.",
       type: "string"
     },
-    "issues.exclude-rules[].linters": {
+    "issues.exclude_rules[].linters": {
       description: "Имена реализованных правил или групп для подавления в совпавших файлах. Пустой или отсутствующий список подавляет все правила линтинга для совпавших файлов.",
       type: "string[]"
     },
@@ -111,13 +111,13 @@ linters:
   enable: [ENUM_VALUE_PREFIX, RPC_REQUEST_RESPONSE_UNIQUE]
   disable: [PACKAGE_VERSION_SUFFIX]
   allow_comment_ignores: true
-linters-settings:
+linters_settings:
   ENUM_ZERO_VALUE_SUFFIX:
     suffix: UNSPECIFIED
   SERVICE_SUFFIX:
     suffix: Service
 issues:
-  exclude-rules:
+  exclude_rules:
     - path: legacy/**/*.proto
       linters: [FIELD_LOWER_SNAKE_CASE]
     - path: generated
@@ -130,7 +130,7 @@ breaking:
 
 ## Каскадирование секций
 
-Секции <code>linters</code>, <code>linters-settings</code>, <code>issues</code> и <code>breaking</code> берутся целиком из ближайшего определяющего файла без частичного слияния. Вложенная <code>issues: &#123;&#125;</code> очищает унаследованные исключения. Унаследованный путь исключения остаётся относительно файла, где определена секция <code>issues</code>, даже если запуск или <code>--root</code> указывает глубже.
+Секции <code>linters</code>, <code>linters_settings</code>, <code>issues</code> и <code>breaking</code> берутся целиком из ближайшего определяющего файла без частичного слияния. Вложенная <code>issues: &#123;&#125;</code> очищает унаследованные исключения. Унаследованный путь исключения остаётся относительно файла, где определена секция <code>issues</code>, даже если запуск или <code>--root</code> указывает глубже.
 
 При поиске политики команды идут вверх в пределах workspace. Если политики выше нет, допустима одна однозначная внешняя политика в потомках; несколько независимых политик требуют явного флага <code>--config</code> (например, <code>easyp lint --config strict.easyp.yaml</code>). Явный <code>--config</code> имеет приоритет, а явный <code>--root</code> задаёт начальную точку поиска по умолчанию.
 
@@ -138,7 +138,7 @@ breaking:
 
 Повторные имена правил или групп не добавляют проверок; отключение приоритетнее включения. Неизвестные имена в enable, disable и исключениях — ошибки, даже если имя есть в противоположном списке. Правило <code>PACKAGE_NO_IMPORT_CYCLE</code> реализовано и входит в группу и пресет <code>MINIMAL</code>.
 
-Пути <code>issues.exclude-rules[].path</code> используют разделитель <code>/</code> и привязаны к каталогу файла, предоставившего эффективную секцию <code>issues</code>:
+Пути <code>issues.exclude_rules[].path</code> используют разделитель <code>/</code> и привязаны к каталогу файла, предоставившего эффективную секцию <code>issues</code>:
 
 | Шаблон | Совпадение |
 | --- | --- |

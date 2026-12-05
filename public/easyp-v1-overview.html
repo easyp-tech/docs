@@ -409,7 +409,7 @@ linters:
   enable: [RPC_REQUEST_RESPONSE_UNIQUE]
   disable: [PACKAGE_VERSION_SUFFIX]
 issues:
-  exclude-rules:
+  exclude_rules:
     - linters: [FIELD_LOWER_SNAKE_CASE]
 breaking:
   baseline: git:main</pre></div>
@@ -452,7 +452,7 @@ breaking:
           <div class="limit"><strong>generate.packages</strong><span>Фильтрация Protobuf-пакетов зарезервирована. Непустое значение сейчас вызывает ошибку; генерация выбирает целые модули.</span></div>
           <div class="limit"><strong>Buf Registry → Git</strong><span>Автоматического преобразования имени зависимости Buf Registry в Git-источник нет. Git-модуль объявляют явно.</span></div>
           <div class="limit"><strong>Расширенные breaking-политики</strong><span><code>categories</code>, <code>ignore_unstable: true</code> и <code>extends</code> не включены в текущий checker и вызывают ошибку.</span></div>
-          <div class="limit"><strong>Явное extends и glob-исключения</strong><span><code>linters.extends</code> и <code>issues.exclude-rules.path</code> пока не реализованы; исключения без path работают.</span></div>
+          <div class="limit"><strong>Явное extends и glob-исключения</strong><span><code>linters.extends</code> и <code>issues.exclude_rules.path</code> пока не реализованы; исключения без path работают.</span></div>
           <div class="limit"><strong>Фильтры корней Buf</strong><span>Буферные include/exclude-фильтры для Git-зависимостей не перенесены; при их наличии EasyP сообщает об ошибке.</span></div>
           <div class="limit"><strong>MCP scope</strong><span><code>easyp_config_describe</code> объясняет только редактируемые YAML-файлы. <code>protobuf.mod</code> и <code>protobuf.lock</code> остаются за CLI.</span></div>
         </div>

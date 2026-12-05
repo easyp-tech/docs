@@ -11,7 +11,7 @@ description: "Перенос prototool.yaml (секции protoc, lint, break и
 | --- | --- | --- |
 | `protoc.version` | Не требуется | В EasyP встроен pure-Go компилятор `easyprotoc` и стандартные типы `google/protobuf/*.proto` |
 | `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) и `easyp.gen.yaml` (`generate.paths`) | Внешние схемы задаются через Git `require`; выборка подкаталогов — через `generate.paths` |
-| `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `issues.exclude-rules`) | Сопоставляйте правила по именам; пресеты (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) отличаются от `uber2` |
+| `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `issues.exclude_rules`) | Сопоставляйте правила по именам; пресеты (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) отличаются от `uber2` |
 | `break.descriptor_set` / `prototool break check` | `easyp.yaml` (`breaking.baseline`, `categories`, `ignore`) + `easyp breaking` | Прямое сравнение с ветками, тегами и коммитами Git в профилях `FILE`, `PACKAGE`, `WIRE_JSON`, `WIRE` |
 | `generate.go_options` | `easyp.gen.yaml` (`options.go.package_prefix` или `generate.managed`) | Задаёт `go_package` без правки `.proto`-файлов |
 | `generate.plugins` | `easyp.gen.yaml` (`plugins[]`) | Поддерживает `name` (`PATH` или 15 встроенных WASM-плагинов), `path`, `command` и `remote` + `version` |
@@ -38,7 +38,7 @@ linters:
   disable:
     - PACKAGE_VERSION_SUFFIX
 issues:
-  exclude-rules:
+  exclude_rules:
     - path: proto/legacy
       linters: [FIELD_LOWER_SNAKE_CASE]
 breaking:
