@@ -11,13 +11,13 @@ description: "Проверяет, что имена всех сервисов з
 - **Группа:** `DEFAULT`
 - **Входит в пресеты (`linters.default`):** `STANDARD`, `COMMENTS`
 
-Это правило проверяет, что имена всех `service` оканчиваются на `Service` либо на пользовательский суффикс из `linters-settings.SERVICE_SUFFIX.suffix`.
+Это правило проверяет, что имена всех `service` оканчиваются на `Service` либо на пользовательский суффикс из `linters_settings.SERVICE_SUFFIX.suffix`.
 
 ## Конфигурация
 
 ```yaml
 version: v1
-linters-settings:
+linters_settings:
   SERVICE_SUFFIX:
     suffix: API
 ```
