@@ -26,7 +26,7 @@ plugins:
     out: ./gen/go
     opts:
       paths: source_relative
-options:
+managed:
   go:
     package_prefix: github.com/acme/contracts/gen/go
 ~~~
@@ -36,10 +36,10 @@ easyp mod tidy
 easyp generate
 ~~~
 
-Если <code>generate.modules</code> не указан, EasyP выбирает ближайший <code>protobuf.mod</code> рядом с файлом генератора или выше в пределах workspace; без манифеста корнем исходников становится каталог проекта. Явные элементы можно задавать строкой (имя локального модуля, путь относительно workspace или зависимость из манифеста и lock потребителя) либо объектом с собственными фильтрами:
+Если <code>inputs.modules</code> не указан, EasyP выбирает ближайший <code>protobuf.mod</code> рядом с файлом генератора или выше в пределах workspace; без манифеста корнем исходников становится каталог проекта. Явные элементы можно задавать строкой (имя локального модуля, путь относительно workspace или зависимость из манифеста и lock потребителя) либо объектом с собственными фильтрами:
 
 ~~~yaml
-generate:
+inputs:
   modules:
     - module: proto/users
       paths: [schemas/api]
@@ -49,7 +49,7 @@ generate:
   packages: [users.v1, orders.v1]
 ~~~
 
-<code>generate.paths</code> выбирает буквальные файлы или подкаталоги относительно каталога каждого выбранного модуля (поле работает и без указания <code>generate.modules</code>). <code>generate.packages</code> выбирает точные имена protobuf-пакетов; отсутствие или пустой список означает все исходники. Глобальные и помодульные фильтры пересекаются.
+<code>inputs.paths</code> выбирает буквальные файлы или подкаталоги относительно каталога каждого выбранного модуля (поле работает и без указания <code>inputs.modules</code>). <code>inputs.packages</code> выбирает точные имена protobuf-пакетов; отсутствие или пустой список означает все исходники. Глобальные и помодульные фильтры пересекаются.
 
 ## Выбор проектов
 
@@ -92,9 +92,9 @@ easyp generate --frozen --project backend --project frontend
 easyp --frozen generate --all --descriptor_set_out_dir build/descriptors
 ~~~
 
-Каждому выбранному локальному native-модулю нужны <code>protobuf.mod</code> и <code>protobuf.lock</code>, в том числе пустой lock без зависимостей. Явный путь от workspace использует файлы выбранного модуля: <code>backend/easyp.gen.yaml</code> с <code>generate.modules: [proto/user]</code> проверяет <code>proto/user/protobuf.mod</code> и <code>proto/user/protobuf.lock</code>. Самому каталогу <code>backend</code>, содержащему только настройки генератора, эти файлы не нужны. Frozen отклоняет все корневые замены, даже неиспользуемые, и проверяет зафиксированный граф прямых и транзитивных зависимостей до запуска любого плагина. Ошибка в проекте, выбранном позже, поэтому не даст запустить плагины более ранних проектов. Проверка действует для обоих режимов экспорта дескрипторов, включая экспорт без плагинов.
+Каждому выбранному локальному native-модулю нужны <code>protobuf.mod</code> и <code>protobuf.lock</code>, в том числе пустой lock без зависимостей. Явный путь от workspace использует файлы выбранного модуля: <code>backend/easyp.gen.yaml</code> с <code>inputs.modules: [proto/user]</code> проверяет <code>proto/user/protobuf.mod</code> и <code>proto/user/protobuf.lock</code>. Самому каталогу <code>backend</code>, содержащему только настройки генератора, эти файлы не нужны. Frozen отклоняет все корневые замены, даже неиспользуемые, и проверяет зафиксированный граф прямых и транзитивных зависимостей до запуска любого плагина. Ошибка в проекте, выбранном позже, поэтому не даст запустить плагины более ранних проектов. Проверка действует для обоих режимов экспорта дескрипторов, включая экспорт без плагинов.
 
-Зависимость, выбранная по идентификатору через <code>generate.modules</code>, требует манифест и lock потребителя; собственный lock в скачанной зависимости не требуется. Невыбранные проекты игнорируются. <code>--frozen</code> не меняет существующие правила выбора и разрешения запуска плагинов через <code>--config</code>/<code>--project</code>/<code>--all</code>.
+Зависимость, выбранная по идентификатору через <code>inputs.modules</code>, требует манифест и lock потребителя; собственный lock в скачанной зависимости не требуется. Невыбранные проекты игнорируются. <code>--frozen</code> не меняет существующие правила выбора и разрешения запуска плагинов через <code>--config</code>/<code>--project</code>/<code>--all</code>.
 
 Точные коммиты из lock могут скачиваться в кеш; хеши проверяются и при повторном использовании кеша. Манифест и lock никогда не переписываются, HEAD/теги зависимостей не разрешаются. Frozen включается явно, а не по окружению CI; он не отключает сеть удалённым плагинам и не фиксирует локальные исполняемые файлы плагинов. Подробнее — в [сборках в режиме frozen](/ru/docs/cli/package-manager#сборки-в-режиме-frozen).
 
@@ -121,7 +121,7 @@ easyp generate --all --descriptor_set_out_dir build/descriptors --include_import
 
 <code>plugins[].with_imports</code> по умолчанию равен false. Значение true включает генерацию транзитивных импортов только для этого плагина. Остальные плагины по-прежнему получают дескрипторы зависимостей для связывания. Настройка независима от <code>--include_imports</code> при экспорте дескрипторов. Согласуйте Go import path и выходные каталоги: разные Go-пакеты не должны попадать в один каталог. Одинаковые общие результаты объединяются; конфликт содержимого файлов или объявлений Go-пакетов обнаруживается до записи сгенерированных файлов.
 
-<code>options.go.package_prefix</code> меняет только Go-опции. Значения по умолчанию для других языков и преобразования опций полей требуют явного <code>generate.managed.enabled: true</code>. EasyP поддерживает **19 управляемых `file_option`** (`go_package`, `go_package_prefix`, `java_package`, `java_package_prefix`, `java_package_suffix`, `java_multiple_files`, `java_outer_classname`, `java_string_check_utf8`, `csharp_namespace`, `csharp_namespace_prefix`, `ruby_package`, `ruby_package_suffix`, `php_namespace`, `php_metadata_namespace`, `php_metadata_namespace_suffix`, `objc_class_prefix`, `swift_prefix`, `optimize_for`, `cc_enable_arenas`) и **1 управляемую `field_option`** (`jstype`). Унаследованный Go-префикс применяется до явных managed-переопределений Go; префикс текущего файла имеет наивысший приоритет. Go-селекторы disable продолжают действовать. Подробнее — в [справочнике конфигурации](/ru/docs/reference/easyp-gen-yaml).
+<code>managed.go.package_prefix</code> меняет только Go-опции. Полный managed mode (значения по умолчанию для других языков и преобразования опций полей) включается автоматически при непустом <code>managed.override</code> (или <code>managed.disable</code> без <code>go.package_prefix</code>) либо явно через <code>managed.enabled: true</code>; явный <code>managed.enabled: false</code> отключает правила. EasyP поддерживает **19 управляемых `file_option`** (`go_package`, `go_package_prefix`, `java_package`, `java_package_prefix`, `java_package_suffix`, `java_multiple_files`, `java_outer_classname`, `java_string_check_utf8`, `csharp_namespace`, `csharp_namespace_prefix`, `ruby_package`, `ruby_package_suffix`, `php_namespace`, `php_metadata_namespace`, `php_metadata_namespace_suffix`, `objc_class_prefix`, `swift_prefix`, `optimize_for`, `cc_enable_arenas`) и **1 управляемую `field_option`** (`jstype`). Унаследованный Go-префикс применяется до явных managed-переопределений Go; префикс текущего файла имеет наивысший приоритет. Go-селекторы disable продолжают действовать. Подробнее — в [справочнике конфигурации](/ru/docs/reference/easyp-gen-yaml).
 
 Обычный префикс отображает protobuf-пакет из нескольких компонентов, например <code>common.v1</code>, в <code>&lt;prefix&gt;/common/v1</code>. С явным <code>paths: source_relative</code> выходные каталоги Go следуют эффективному import path плагина под этим префиксом, включая его параметры <code>Mfile.proto</code>. Результаты с insertion point следуют выходному файлу создавшего его плагина. Шаблоны и приоритеты описаны в [справочнике выходных путей Go](/ru/docs/reference/easyp-gen-yaml#выходные-пути-go-и-параметры-m).
 

@@ -10,10 +10,10 @@ description: "Перенос prototool.yaml (секции protoc, lint, break и
 | Секция `prototool.yaml` | Эквивалент в EasyP v1 | Примечание |
 | --- | --- | --- |
 | `protoc.version` | Не требуется | В EasyP встроен pure-Go компилятор `easyprotoc` и стандартные типы `google/protobuf/*.proto` |
-| `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) и `easyp.gen.yaml` (`generate.paths`) | Внешние схемы задаются через Git `require`; выборка подкаталогов — через `generate.paths` |
+| `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) и `easyp.gen.yaml` (`inputs.paths`) | Внешние схемы задаются через Git `require`; выборка подкаталогов — через `inputs.paths` |
 | `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `ignore`, `exclude_rules`) | Сопоставляйте правила по именам; пресеты (`NONE`, `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) отличаются от `uber2` |
 | `break.descriptor_set` / `prototool break check` | `easyp.yaml` (`breaking.baseline`, `categories`, `ignore`) + `easyp breaking` | Прямое сравнение с ветками, тегами и коммитами Git в профилях `FILE`, `PACKAGE`, `WIRE_JSON`, `WIRE` |
-| `generate.go_options` | `easyp.gen.yaml` (`options.go.package_prefix` или `generate.managed`) | Задаёт `go_package` без правки `.proto`-файлов |
+| `generate.go_options` | `easyp.gen.yaml` (`managed.go.package_prefix` или `managed.override`) | Задаёт `go_package` без правки `.proto`-файлов |
 | `generate.plugins` | `easyp.gen.yaml` (`plugins[]`) | Поддерживает `name` (`PATH` или 15 встроенных WASM-плагинов), `path`, `command` и `remote` + `version` |
 
 ## 1. Объявите корни и зависимости в `protobuf.mod`
@@ -47,13 +47,13 @@ breaking:
 
 ## 3. Перенесите `generate` в `easyp.gen.yaml`
 
-Замените `generate.go_options` и `generate.plugins` на `easyp.gen.yaml`. Если `prototool.yaml` исключал каталоги или выбирал подмножество файлов, используйте `generate.paths` или `generate.packages`:
+Замените `generate.go_options` и `generate.plugins` на `easyp.gen.yaml`. Если `prototool.yaml` исключал каталоги или выбирал подмножество файлов, используйте `inputs.paths` или `inputs.packages`:
 
 ```yaml
 version: v1
-generate:
+inputs:
   paths: [proto/api]
-options:
+managed:
   go:
     package_prefix: github.com/acme/contracts/gen/go
 plugins:

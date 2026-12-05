@@ -15,7 +15,7 @@ description: "Пошаговое руководство по миграции к
 | <code>buf.yaml</code> (секция lint) | <code>easyp.yaml</code> (linters) | Использует пресеты и списки правил; каждая секция политики берётся целиком из ближайшего определения. <code>extends</code> явно подключает базу секции из локального файла или существующего закреплённого модуля. |
 | <code>buf.yaml</code> (секция breaking) | <code>easyp.yaml</code> (breaking) | Явное сравнение с git-baseline (например, <code>main</code> или <code>git:main</code>). |
 | <code>buf.gen.yaml</code> | <code>easyp.gen.yaml</code> | Находится у потребителя; выбирает модули (строкой или `{ module, paths, packages }`) и опциональные глобальные `paths`/`packages`. |
-| <code>buf.gen.yaml</code> (managed) | <code>easyp.gen.yaml</code> (generate.managed) | Явный managed mode; <code>options.go.package_prefix</code> — отдельная настройка только для Go. |
+| <code>buf.gen.yaml</code> (managed) | <code>easyp.gen.yaml</code> (managed) | Корневой managed mode (включается автоматически при наличии `override`); <code>managed.go.package_prefix</code> — настройка только для Go с наследованием в монорепе. |
 | <code>buf.lock</code> | <code>protobuf.lock</code> | Включает SHA коммитов Git и хеши содержимого. |
 | <code>buf dep update</code> | <code>easyp mod tidy</code> | Разрешает объявленные требования через MVS и записывает lock; обновления версий проверяйте отдельно. |
 | <code>buf lint</code> | <code>easyp lint</code> | Каскадируется через ближайший <code>easyp.yaml</code>. |
@@ -72,7 +72,7 @@ breaking:
 # backend/easyp.gen.yaml
 version: v1
 
-generate:
+inputs:
   modules:
     - .
 
@@ -83,7 +83,7 @@ plugins:
       paths: source_relative
 ~~~
 
-Локальному плагину <code>go</code> нужен <code>protoc-gen-go</code> в окружении сборки (либо используйте <code>remote: plugins.easyp.tech/protocolbuffers/go</code> с зафиксированным <code>version</code>). Фиксируйте версию локальных плагинов в окружении: локальные плагины отклоняют <code>version</code> в YAML. Для сужения целей генерации без изменения корней импортов используйте <code>generate.paths</code>, <code>generate.packages</code> или объекты (`{ module, paths, packages }`) в <code>generate.modules</code>.
+Локальному плагину <code>go</code> нужен <code>protoc-gen-go</code> в окружении сборки (либо используйте <code>remote: plugins.easyp.tech/protocolbuffers/go</code> с зафиксированным <code>version</code>). Фиксируйте версию локальных плагинов в окружении: локальные плагины отклоняют <code>version</code> в YAML. Для сужения целей генерации без изменения корней импортов используйте <code>inputs.paths</code>, <code>inputs.packages</code> или объекты (`{ module, paths, packages }`) в <code>inputs.modules</code>.
 
 ### Шаг 5: Наведение порядка и проверка
 

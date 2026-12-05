@@ -10,10 +10,10 @@ description: "Translate prototool.yaml (protoc, lint, break, and generate sectio
 | `prototool.yaml` section | EasyP v1 equivalent | Notes |
 | --- | --- | --- |
 | `protoc.version` | Not needed | EasyP embeds the pure-Go `easyprotoc` compiler and standard `google/protobuf/*.proto` well-known types |
-| `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) & `easyp.gen.yaml` (`generate.paths`) | External protos become Git `require` entries; sub-directory selection uses `generate.paths` |
+| `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) & `easyp.gen.yaml` (`inputs.paths`) | External protos become Git `require` entries; sub-directory selection uses `inputs.paths` |
 | `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `ignore`, `exclude_rules`) | Map individual rules by name; presets (`NONE`, `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) differ from `uber2` |
 | `break.descriptor_set` / `prototool break check` | `easyp.yaml` (`breaking.baseline`, `categories`, `ignore`) + `easyp breaking` | Compares directly against Git branches, tags, or commit SHAs across `FILE`, `PACKAGE`, `WIRE_JSON`, and `WIRE` |
-| `generate.go_options` | `easyp.gen.yaml` (`options.go.package_prefix` or `generate.managed`) | Controls `go_package` without editing `.proto` files |
+| `generate.go_options` | `easyp.gen.yaml` (`managed.go.package_prefix` or `managed.override`) | Controls `go_package` without editing `.proto` files |
 | `generate.plugins` | `easyp.gen.yaml` (`plugins[]`) | Supports `name` (local `PATH` or 15 built-in WASM plugins), `path`, `command`, or `remote` + `version` |
 
 ## 1. Declare roots and dependencies in `protobuf.mod`
@@ -47,13 +47,13 @@ breaking:
 
 ## 3. Translate `generate` to `easyp.gen.yaml`
 
-Replace `generate.go_options` and `generate.plugins` with `easyp.gen.yaml`. If `prototool.yaml` excluded directories or targeted a subset of files, use `generate.paths` or `generate.packages`:
+Replace `generate.go_options` and `generate.plugins` with `easyp.gen.yaml`. If `prototool.yaml` excluded directories or targeted a subset of files, use `inputs.paths` or `inputs.packages`:
 
 ```yaml
 version: v1
-generate:
+inputs:
   paths: [proto/api]
-options:
+managed:
   go:
     package_prefix: github.com/acme/contracts/gen/go
 plugins:

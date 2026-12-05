@@ -72,7 +72,7 @@ The selected subtree can become:
 
 ~~~yaml
 version: v1
-generate:
+inputs:
   modules:
     - module: gitlab/products/svc
       paths: [api/svc/v1/service]
@@ -89,7 +89,7 @@ For example, an input selecting <code>mcp</code> under root <code>.</code> can b
 
 ~~~yaml
 version: v1
-generate:
+inputs:
   paths: [mcp]
 plugins:
   - name: go
@@ -100,15 +100,15 @@ plugins:
 
 Import roots stay unchanged and generated files keep their source-relative paths. The wizard first tries whole-root equality, then literal directory paths, then complete package selectors for mixed-root cases. Each choice must select exactly the same physical files with the same import names. Paths can preserve part of a package: ignored Gradle build copies outside `mcp` stay out of generation. Hidden/vendor/nested-module boundary changes that cannot preserve the original selection remain blocked. Sources and fixed paths/packages are checked again before apply.
 
-`generate.paths` matches literal module-directory-relative files or directory subtrees, with `.` meaning all sources; `mcp` does not select `mcp-copy`. Paths intersect optional package selectors, and every selector must match a resulting source across the selected modules. Unknown selectors fail before plugins or descriptor writes, even without plugins or under `--all`. Required imports outside these paths remain available. These paths are separate from plugin `opts.paths`, which controls output layout.
+`inputs.paths` matches literal module-directory-relative files or directory subtrees, with `.` meaning all sources; `mcp` does not select `mcp-copy`. Paths intersect optional package selectors, and every selector must match a resulting source across the selected modules. Unknown selectors fail before plugins or descriptor writes, even without plugins or under `--all`. Required imports outside these paths remain available. These paths are separate from plugin `opts.paths`, which controls output layout.
 
 When migration uses the complete-package fallback, the preview warns that future files in those packages become targets regardless of their directory.
 
 Variable placeholders are not expanded into saved values. If a placeholder or selector prevents safe analysis, conversion fails rather than persisting credentials or guessing its meaning.
 
-For a sole local input, migration does not repeat its module in `generate.modules`: it is inferred from the generator location. With `root: api, path: easyp`, the output is `generate.paths: [api/easyp]` and protobuf import names stay unchanged. Global filters remain available without listing modules; each module object can also add its own `paths`/`packages`, intersected with global filters.
+For a sole local input, migration does not repeat its module in `inputs.modules`: it is inferred from the generator location. With `root: api, path: easyp`, the output is `inputs.paths: [api/easyp]` and protobuf import names stay unchanged. Global filters remain available without listing modules; each module object can also add its own `paths`/`packages`, intersected with global filters.
 
-Migration does not create an empty `options.go.package_prefix`. This field is optional: omission allows normal v1 inheritance, while an explicitly empty value blocks prefix inheritance.
+Migration does not create an empty `managed.go.package_prefix`. This field is optional: omission allows normal v1 inheritance, while an explicitly empty value blocks prefix inheritance.
 
 ## Historical lock integrity
 

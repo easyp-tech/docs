@@ -106,8 +106,8 @@ under `generate.inputs`.
 | `plugins[].remote` (`buf.build/<owner>/<plugin>:<version>`) | `plugins[].remote` (`<host>/<group>/<name>`) + `plugins[].version` (`vX.Y.Z`) |
 | `plugins[].opt` (string or list) | `plugins[].opts` (map or string list) |
 | `plugins[].out` | `plugins[].out` |
-| `inputs` | Module roots in `protobuf.mod`, optionally narrowed with `generate.modules` / `generate.paths` / `generate.packages` |
-| managed mode | `generate.managed` — see [Generator](/docs/cli/generator) |
+| `inputs` | Module roots in `protobuf.mod`, optionally narrowed with `inputs.modules` / `inputs.paths` / `inputs.packages` |
+| managed mode | top-level `managed` (`enabled`, `go.package_prefix`, `disable`, `override`) — see [Generator](/docs/cli/generator) |
 
 ## 4. CI
 

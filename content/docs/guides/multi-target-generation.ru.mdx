@@ -7,17 +7,20 @@ Go-сервисы и TypeScript-клиенты могут использоват
 
 ## Архитектура проектов и конфигурация
 
-В примере модули находятся в <code>proto/user</code> и <code>proto/order</code>, каждый со своим <code>protobuf.mod</code>. Бэкенд выбирает оба модуля, фронтенд — только пользовательский. Пути в <code>generate.modules</code> отсчитываются от корня репозитория.
+В примере модули находятся в <code>proto/user</code> и <code>proto/order</code>, каждый со своим <code>protobuf.mod</code>. Бэкенд выбирает оба модуля, фронтенд — только пользовательский. Пути в <code>inputs.modules</code> отсчитываются от корня репозитория.
 
 ### Проект бэкенда
 
 ~~~yaml
 # backend/easyp.gen.yaml
 version: v1
-generate:
+inputs:
   modules:
     - proto/user
     - proto/order
+managed:
+  go:
+    package_prefix: github.com/acme/app/backend/gen/go
 plugins:
   - name: go
     out: ./gen/go
@@ -28,9 +31,6 @@ plugins:
     opts:
       paths: source_relative
       require_unimplemented_servers: false
-options:
-  go:
-    package_prefix: github.com/acme/app/backend/gen/go
 ~~~
 
 Установите нужные исполняемые файлы <code>protoc-gen-go</code> и <code>protoc-gen-go-grpc</code> в окружении сборки. Их версии фиксируются там; локальный плагин не может задавать <code>version</code> в этом файле.
@@ -40,7 +40,7 @@ options:
 ~~~yaml
 # frontend/easyp.gen.yaml
 version: v1
-generate:
+inputs:
   modules:
     - proto/user
 plugins:
@@ -59,18 +59,18 @@ plugins:
 ~~~yaml
 # easyp.gen.yaml в корне репозитория
 version: v1
-options:
+managed:
   go:
     package_prefix: github.com/acme/app/gen/go
 ~~~
 
-Побеждает ближайшее явно заданное значение <code>options.go.package_prefix</code>. Бэкенд выше переопределяет его. Такое наследование не копирует <code>generate</code> или <code>plugins</code> в дочерние проекты. Префикс задаёт <code>go_package</code>; полный managed mode настраивается отдельно через <code>generate.managed</code>.
+Побеждает ближайшее явно заданное значение <code>managed.go.package_prefix</code>. Бэкенд выше переопределяет его. Такое наследование не копирует <code>inputs</code>, остальные правила <code>managed</code> или <code>plugins</code> в дочерние проекты. Префикс задаёт <code>go_package</code>, не включая дефолты других языков, пока не активен полный <code>managed</code> mode.
 
 ## Ключевые элементы конфигурации
 
-- <code>generate.modules</code> принимает строки (локальные пути или канонические идентификаторы модулей) либо объекты (`{ module, paths, packages }`) с помодульными фильтрами, пересекаемыми с общими. Без списка используется ближайший вышестоящий модуль, а при отсутствии манифеста — каталог проекта.
-- <code>generate.paths</code> выбирает буквальные файлы или подкаталоги относительно каталога каждого выбранного модуля (работает с <code>generate.modules</code> и без него).
-- <code>generate.packages</code> выбирает точные имена protobuf-пакетов, не префиксы или glob-шаблоны. Пустой список выбирает все исходники.
+- <code>inputs.modules</code> принимает строки (локальные пути или канонические идентификаторы модулей) либо объекты (`{ module, paths, packages }`) с помодульными фильтрами, пересекаемыми с общими. Без списка используется ближайший вышестоящий модуль, а при отсутствии манифеста — каталог проекта.
+- <code>inputs.paths</code> выбирает буквальные файлы или подкаталоги относительно каталога каждого выбранного модуля (работает с <code>inputs.modules</code> и без него).
+- <code>inputs.packages</code> выбирает точные имена protobuf-пакетов, не префиксы или glob-шаблоны. Пустой список выбирает все исходники.
 - Каждый плагин выбирает ровно один источник: <code>name</code>, <code>path</code>, <code>command</code> или <code>remote</code>, и обязательно задаёт <code>out</code>.
 - <code>opts</code> принимает словарь или список строк опций. <code>with_imports: true</code> дополнительно генерирует транзитивные импорты для этого плагина.
 
@@ -109,31 +109,31 @@ easyp generate --all
 ~~~yaml
 # private.easyp.gen.yaml
 version: v1
-generate:
+inputs:
   packages: [private.v1]
+managed:
+  go:
+    package_prefix: github.com/acme/app/gen/go
 plugins:
   - name: go
     out: ./gen/go
     opts:
       paths: source_relative
-options:
-  go:
-    package_prefix: github.com/acme/app/gen/go
 ~~~
 
 ~~~yaml
 # public.easyp.gen.yaml
 version: v1
-generate:
+inputs:
   packages: [public.v1]
+managed:
+  go:
+    package_prefix: github.com/acme/app/gen/go
 plugins:
   - name: go
     out: ./gen/go
     opts:
       paths: source_relative
-options:
-  go:
-    package_prefix: github.com/acme/app/gen/go
 ~~~
 
 Запускайте каждый профиль из этого каталога через локальный флаг команды <code>--config</code> (или короткий алиас <code>easyp g</code>):

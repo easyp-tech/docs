@@ -5,7 +5,7 @@ description: "Полная спецификация файла easyp.gen.yaml, �
 
 Файл <code>easyp.gen.yaml</code> задаёт **правила генерации кода на стороне потребителя**. Находясь рядом с приложением или сервисом, он определяет, какие модули компилировать, какие плагины вызывать, куда записывать сгенерированный код и какие managed-опции применять.
 
-Список <code>generate.modules</code> выбирает модули по имени или локальному пути. Требования к версиям схем объявляются в <code>protobuf.mod</code>, а выбранные коммиты и хеши сохраняются в <code>protobuf.lock</code>.
+Список <code>inputs.modules</code> выбирает модули по имени или локальному пути. Требования к версиям схем объявляются в <code>protobuf.mod</code>, а выбранные коммиты и хеши сохраняются в <code>protobuf.lock</code>.
 
 ## Автодополнение в IDE (JSON Schema)
 
@@ -27,33 +27,53 @@ version: v1
       type: "string",
       default: "v1"
     },
-    generate: {
-      description: "Выбор модулей и точных protobuf-пакетов с managed-опциями дескрипторов.",
+    inputs: {
+      description: "Выбор модулей, буквальных путей и точных protobuf-пакетов для генерации.",
       type: "object"
     },
-    "generate.modules": {
+    "inputs.modules": {
       description: "Идентификаторы модулей или локальные пути относительно workspace. Зависимости используют ближайший protobuf.mod рядом с конфигом или выше в пределах workspace и его lock. Без списка выбирается этот модуль; без манифеста — каталог проекта.",
       type: "(string | object)[]"
     },
-    "generate.modules[].module": {
+    "inputs.modules[].module": {
       description: "Имя модуля или путь его каталога относительно workspace. Строка — сокращение без собственных фильтров.",
       type: "string"
     },
-    "generate.modules[].paths": {
+    "inputs.modules[].paths": {
       description: "Буквальные пути файлов или поддеревьев относительно каталога этого модуля, пересекаются с общими фильтрами.",
       type: "string[]"
     },
-    "generate.modules[].packages": {
+    "inputs.modules[].packages": {
       description: "Точные имена protobuf-пакетов этого модуля, пересекаются с общими фильтрами.",
       type: "string[]"
     },
-    "generate.paths": {
+    "inputs.paths": {
       description: "Буквальные пути относительно каталога каждого выбранного модуля. Можно использовать без списка modules; отсутствие или пустой список выбирает все пути.",
       type: "string[]"
     },
-    "generate.packages": {
+    "inputs.packages": {
       description: "Точные имена protobuf-пакетов выбранных модулей. Пустой список выбирает все исходники.",
       type: "string[]"
+    },
+    managed: {
+      description: "Правила managed mode для опций дескрипторов и префикс Go-пакетов.",
+      type: "object"
+    },
+    "managed.enabled": {
+      description: "Включает полный managed mode и опции полей. Если поле не указано, считается true при непустом override (или при непустом disable без go.package_prefix); явный false отключает правила.",
+      type: "boolean"
+    },
+    "managed.go.package_prefix": {
+      description: "Необязательный префикс Go-пакетов: отсутствие допускает наследование из родительских easyp.gen.yaml, явная пустая строка его блокирует. Непустой префикс вычисляет go_package из protobuf-пакетов и меняет только Go-опции, пока не активен полный managed.enabled.",
+      type: "string"
+    },
+    "managed.disable": {
+      description: "Правила, запрещающие managed mode менять подходящие модули, пакеты, пути, file_option или field_option.",
+      type: "object[]"
+    },
+    "managed.override": {
+      description: "Правила переопределения конкретных file_option или field_option с необязательными фильтрами module, package, path и field.",
+      type: "object[]"
     },
     plugins: {
       description: "Список плагинов-генераторов кода для выполнения.",
@@ -91,18 +111,6 @@ version: v1
     "plugins[].opts": {
       description: "Параметры и флаги плагина (словарь или список строк).",
       type: "object | string[]"
-    },
-    options: {
-      description: "Настройки префикса Go-пакетов.",
-      type: "object"
-    },
-    "options.go.package_prefix": {
-      description: "Необязательный префикс: отсутствие допускает наследование, явная пустая строка его блокирует. Непустой префикс вычисляет go_package и меняет только Go-опции.",
-      type: "string"
-    },
-    "generate.managed": {
-      description: "Существующие правила managed mode: enabled, disable и override с селекторами module, package, path и field.",
-      type: "object"
     }
   }}
 />
@@ -117,7 +125,7 @@ version: v1
 
 ~~~yaml
 version: v1
-generate:
+inputs:
   paths: [api/easyp]
 ~~~
 
@@ -128,7 +136,7 @@ generate:
 У разных модулей можно ограничить собственные исходники:
 
 ~~~yaml
-generate:
+inputs:
   modules:
     - module: proto/users
       paths: [schemas/api]
@@ -148,19 +156,18 @@ descriptors, включая проекты без плагинов. Необхо
 
 ~~~yaml
 version: v1
-generate:
+inputs:
   modules: [proto/user, proto/order]
-  managed:
-    enabled: true
-    override:
-      - file_option: go_package_prefix
-        value: github.com/acme/backend/gen
-      - file_option: go_package_prefix
-        module: github.com/acme/user
-        value: github.com/acme/backend/gen/user
-      - file_option: go_package_prefix
-        module: github.com/acme/order
-        value: github.com/acme/backend/gen/order
+managed:
+  override:
+    - file_option: go_package_prefix
+      value: github.com/acme/backend/gen
+    - file_option: go_package_prefix
+      module: github.com/acme/user
+      value: github.com/acme/backend/gen/user
+    - file_option: go_package_prefix
+      module: github.com/acme/order
+      value: github.com/acme/backend/gen/order
 plugins:
   - name: go
     out: .
@@ -179,7 +186,7 @@ plugins:
 ~~~yaml
 version: v1
 
-generate:
+inputs:
   modules:
     - proto/user
 
@@ -193,31 +200,29 @@ plugins:
 
 ---
 
-## Managed Options (<code>options</code>)
+## Managed Mode (<code>managed</code>)
 
-Вместо явного прописывания опций вроде <code>option go_package = "..."</code> внутри каждого <code>.proto</code> файла, блок <code>options</code> в EasyP группирует настройки по целевым языкам программирования.
+Вместо явного прописывания опций вроде <code>option go_package = "..."</code> внутри каждого <code>.proto</code> файла, корневой блок <code>managed</code> в EasyP управляет опциями дескрипторов централизованно.
 
-<code>options.go.package_prefix</code> вычисляет <code>go_package</code> без изменения исходника. Обычный префикс использует иерархию protobuf-пакета из нескольких компонентов: <code>common.v1</code> с префиксом <code>github.com/acme/sdk</code> становится <code>github.com/acme/sdk/common/v1;commonv1</code>. Для пакета из одного компонента сохраняется каталог proto-файла. Шаблоны вроде `{{file_path}}` и `{{file_dir}}` используют путь proto-файла.
+<code>managed.go.package_prefix</code> вычисляет <code>go_package</code> без изменения исходника. Обычный префикс использует иерархию protobuf-пакета из нескольких компонентов: <code>common.v1</code> с префиксом <code>github.com/acme/sdk</code> становится <code>github.com/acme/sdk/common/v1;commonv1</code>. Для пакета из одного компонента сохраняется каталог proto-файла. Шаблоны вроде `{{file_path}}` и `{{file_dir}}` используют путь proto-файла.
 
-Префикс меняет Go-опции, даже когда полный managed mode не задан или выключен. Он не включает значения по умолчанию для Java, C#, PHP, Ruby, Objective-C или C++. Для полного managed mode и преобразований опций полей явно задайте <code>generate.managed.enabled: true</code>. Go-селекторы disable, включая <code>go_package</code>, подавляют префикс.
+Когда <code>managed.go.package_prefix</code> задан сам по себе (или только с селекторами <code>disable</code>), он меняет только Go-опции и не включает значения по умолчанию для Java, C#, PHP, Ruby, Objective-C или C++. Go-селекторы disable, включая <code>go_package</code>, подавляют префикс.
 
-Существующие правила managed mode доступны в <code>generate.managed</code>. Например, переопределение для конкретного Protobuf-пакета:
+Полный managed mode включается автоматически при непустом <code>managed.override</code> (или при непустом <code>managed.disable</code> без <code>managed.go.package_prefix</code>), либо явно через <code>managed.enabled: true</code>. Явный <code>managed.enabled: false</code> отключает правила managed mode, не удаляя их из файла. Например, переопределение для конкретного Protobuf-пакета:
 
 ~~~yaml
 version: v1
-generate:
-  managed:
-    enabled: true
-    override:
-      - file_option: go_package_prefix
-        package: user.v1
-        value: github.com/acme/backend/gen/user
+managed:
+  override:
+    - file_option: go_package_prefix
+      package: user.v1
+      value: github.com/acme/backend/gen/user
 plugins:
   - name: go
     out: ./gen/go
 ~~~
 
-Корневой <code>easyp.gen.yaml</code> может задавать <code>options.go.package_prefix</code> по умолчанию для вложенных генераторов. Локальные правила <code>generate.managed</code> имеют приоритет над унаследованным префиксом. Префикс, заданный в том же файле генератора, имеет наивысший приоритет. Списки плагинов не наследуются.
+Корневой <code>easyp.gen.yaml</code> может задавать <code>managed.go.package_prefix</code> по умолчанию для вложенных генераторов. Локальные правила <code>managed.override</code> имеют приоритет над унаследованным префиксом. Префикс, заданный в том же файле генератора, имеет наивысший приоритет, а явная пустая строка (<code>package_prefix: ""</code>) блокирует наследование. Списки плагинов не наследуются.
 
 ### Выходные пути Go и параметры M
 
@@ -227,7 +232,7 @@ plugins:
 
 Ответы с insertion point используют выходной файл создавшего его плагина, даже если у вставляющего плагина другие параметры пути или M. Неоднозначный выбор создателя — ошибка. Скопированные из proto комментарии не меняют выбор выходного Go- или gRPC-файла.
 
-По умолчанию генерируются все исходники выбранных модулей. Непустой <code>generate.packages</code> фильтрует их по точному имени protobuf-пакета. Неизвестные имена отклоняются до запуска плагинов, нужные импорты остаются в графе компиляции.
+По умолчанию генерируются все исходники выбранных модулей. Непустой <code>inputs.packages</code> фильтрует их по точному имени protobuf-пакета. Неизвестные имена отклоняются до запуска плагинов, нужные импорты остаются в графе компиляции.
 
 Удалённому плагину нужен <code>version</code>, например <code>v2.0.0</code>. EasyP передаёт именно эту версию удалённому генератору. Для локального <code>protoc-gen-&#42;</code> и встроенного WASM версию определяет выбранный исполняемый файл; отдельное поле <code>version</code> отклоняется, поскольку EasyP не может его проверить.
 
@@ -266,7 +271,7 @@ plugins:
 
 ~~~yaml
 version: v1
-generate:
+inputs:
   packages: [api.v1]
 plugins:
   - name: go
