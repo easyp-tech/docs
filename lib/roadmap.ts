@@ -62,6 +62,14 @@ const en = {
       url: 'https://github.com/easyp-tech/easyp/releases',
     },
     {
+      date: '2026-12-05',
+      product: 'mcp',
+      version: 'v1.2.0',
+      title: 'protoc-gen-mcp 1.2: multimodal outputs and server instructions',
+      body: 'ImageContent and AudioContent tool outputs, server title / instructions / instructions_file, the 44-tool CloudOps showcase, and SHA-256 verified install script across Go, Python, TypeScript, Java, Kotlin and Swift.',
+      url: 'https://github.com/easyp-tech/protoc-gen-mcp/releases/tag/v1.2.0',
+    },
+    {
       date: '2026-12-04',
       product: 'cli',
       version: 'v0.2.0',
@@ -289,6 +297,14 @@ const ru: typeof en = {
       title: 'Стабильный easyp 1.0',
       body: 'Первый стабильный релиз v1: protobuf.mod / protobuf.lock, easyp.yaml и easyp.gen.yaml, 44 правила линтера, 69 правил breaking на базе компилятора в 4 профилях (FILE, PACKAGE, WIRE_JSON, WIRE) с точными позициями Line/Column, 15 встроенных WASM-плагинов, поддержка удалённого реестра и stdio-сервер easyp-mcp.',
       url: 'https://github.com/easyp-tech/easyp/releases',
+    },
+    {
+      date: '2026-12-05',
+      product: 'mcp',
+      version: 'v1.2.0',
+      title: 'protoc-gen-mcp 1.2: мультимодальные ответы и инструкции сервера',
+      body: 'Ответы инструментов с ImageContent и AudioContent, настройки сервера title / instructions / instructions_file, CloudOps-витрина на 44 инструмента и скрипт установки с проверкой SHA-256 для Go, Python, TypeScript, Java, Kotlin и Swift.',
+      url: 'https://github.com/easyp-tech/protoc-gen-mcp/releases/tag/v1.2.0',
     },
     {
       date: '2026-12-04',
