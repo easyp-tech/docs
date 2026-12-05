@@ -7,6 +7,15 @@ description: "Полная спецификация файла easyp.gen.yaml, �
 
 Список <code>generate.modules</code> выбирает модули по имени или локальному пути. Требования к версиям схем объявляются в <code>protobuf.mod</code>, а выбранные коммиты и хеши сохраняются в <code>protobuf.lock</code>.
 
+## Автодополнение в IDE (JSON Schema)
+
+Добавьте директиву схемы в первую строку файла, чтобы включить автодополнение и проверку полей в VS Code, JetBrains IDE, Cursor и Neovim (`yaml-language-server`):
+
+```yaml
+# yaml-language-server: $schema=https://easyp.tech/schemas/easyp.gen-v1.schema.json
+version: v1
+```
+
 ---
 
 ## Схема конфигурации

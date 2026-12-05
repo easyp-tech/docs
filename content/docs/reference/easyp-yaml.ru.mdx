@@ -5,6 +5,15 @@ description: "Полная спецификация файла easyp.yaml, уп�
 
 Файл <code>easyp.yaml</code> задаёт политики линтинга и совместимости для protobuf-схем. Для каждой секции применяется ближайшее определение в дереве каталогов. Секции <code>linters.extends</code> и <code>breaking.extends</code> наследуют базы из локальных файлов или объявленных закреплённых модулей. Подробнее — в [руководстве по общим политикам](/ru/docs/guides/organization-lint-style).
 
+## Автодополнение в IDE (JSON Schema)
+
+Добавьте директиву схемы в первую строку файла, чтобы включить автодополнение и проверку полей в VS Code, JetBrains IDE, Cursor и Neovim (`yaml-language-server`):
+
+```yaml
+# yaml-language-server: $schema=https://easyp.tech/schemas/easyp-v1.schema.json
+version: v1
+```
+
 ---
 
 ## Схема конфигурации
