@@ -15,7 +15,7 @@ EasyP v1 заменяет `buf.yaml`, `buf.gen.yaml` и `buf.lock` тремя с
 | --- | --- | --- |
 | `buf.yaml` (`modules`, `deps`) | `protobuf.mod` | Канонический Git `module`, `roots`, `require` и локальные `replace` |
 | `buf.lock` | `protobuf.lock` | Зафиксированные SHA Git-коммитов, селективные хеши `dirhash.Hash1` и привязки BSR |
-| `buf.yaml` (`lint`, `breaking`) | `easyp.yaml` | 44 правила линтинга (`MINIMAL`/`BASIC`/`STANDARD`/`COMMENTS`) и 69 правил breaking (`FILE`/`PACKAGE`/`WIRE_JSON`/`WIRE`) |
+| `buf.yaml` (`lint`, `breaking`) | `easyp.yaml` | 44 правила линтинга (`NONE`/`MINIMAL`/`BASIC`/`STANDARD`/`COMMENTS`) и 69 правил breaking (`FILE`/`PACKAGE`/`WIRE_JSON`/`WIRE`) |
 | `buf.gen.yaml` | `easyp.gen.yaml` | `generate` (`modules`, `paths`, `packages`, `managed`), `options.go.package_prefix` и `plugins` (`name`/`path`/`command`/`remote`) |
 | `buf dep update` | `easyp mod tidy` | Разрешает `protobuf.mod` по MVS и записывает `protobuf.lock` |
 | `buf lint` | `easyp lint` | Запускает эффективную политику линтинга из `easyp.yaml` |

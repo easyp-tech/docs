@@ -55,7 +55,7 @@ EasyP v1 компилирует `.proto`-файлы собственным pure-
 | Возможность | Описание |
 |-------------|----------|
 | **Встроенный компилятор `easyprotoc`** | Pure-Go компилятор `.proto` без `protoc`, со встроенными well-known типами и поддержкой Protobuf Editions 2023. |
-| **Линтинг API** | 44 правила в группах `MINIMAL`, `BASIC`, `DEFAULT`, `COMMENTS` и `UNARY_RPC` с переиспользуемыми политиками через `extends`. |
+| **Линтинг API** | 44 правила в группах `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS` и `UNARY_RPC` с переиспользуемыми политиками через `extends`. |
 | **Проверка breaking changes** | 69 правил на базе дескрипторов в профилях `FILE`, `PACKAGE`, `WIRE_JSON` и `WIRE` относительно любой ветки, тега или коммита Git. |
 | **Git-нативный менеджер пакетов** | Разрешение версий по MVS, `easyp get`, `mod tidy`/`download`/`update`/`vendor`, локальный `replace` и криптографическая проверка `protobuf.lock`. |
 | **Гибкая генерация кода** | 15 встроенных WASM-плагинов, локальные плагины (`name`, `path`, `command`) и удалённые плагины через EasyP API Service. |

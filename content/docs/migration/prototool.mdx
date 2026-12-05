@@ -11,7 +11,7 @@ description: "Translate prototool.yaml (protoc, lint, break, and generate sectio
 | --- | --- | --- |
 | `protoc.version` | Not needed | EasyP embeds the pure-Go `easyprotoc` compiler and standard `google/protobuf/*.proto` well-known types |
 | `protoc.includes` / `excludes` | `protobuf.mod` (`roots`, `require`) & `easyp.gen.yaml` (`generate.paths`) | External protos become Git `require` entries; sub-directory selection uses `generate.paths` |
-| `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `issues.exclude_rules`) | Map individual rules by name; presets (`MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) differ from `uber2` |
+| `lint.group`, `lint.rules.add`/`remove`, `lint.ignores` | `easyp.yaml` (`linters.default`, `enable`, `disable`, `issues.exclude_rules`) | Map individual rules by name; presets (`NONE`, `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`) differ from `uber2` |
 | `break.descriptor_set` / `prototool break check` | `easyp.yaml` (`breaking.baseline`, `categories`, `ignore`) + `easyp breaking` | Compares directly against Git branches, tags, or commit SHAs across `FILE`, `PACKAGE`, `WIRE_JSON`, and `WIRE` |
 | `generate.go_options` | `easyp.gen.yaml` (`options.go.package_prefix` or `generate.managed`) | Controls `go_package` without editing `.proto` files |
 | `generate.plugins` | `easyp.gen.yaml` (`plugins[]`) | Supports `name` (local `PATH` or 15 built-in WASM plugins), `path`, `command`, or `remote` + `version` |
