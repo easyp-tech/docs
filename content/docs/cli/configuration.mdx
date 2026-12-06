@@ -56,7 +56,7 @@ Frozen rejects every root <code>replace</code>, even unused entries, before acce
 | <code>generate</code> (<code>g</code>) | <code>--config</code>, <code>--project</code> (repeatable), <code>--all</code>, <code>--workspace</code>, <code>--descriptor_set_out</code>, <code>--descriptor_set_out_dir</code>, <code>--include_imports</code>, <code>--frozen</code> |
 | <code>mod</code> (<code>m</code>) <code>download/tidy/vendor/update</code> | <code>--frozen</code> (refused by <code>tidy</code> and <code>update</code>) |
 | <code>get</code> | <code>--import-root</code> (repeatable), <code>--frozen</code> (refused) |
-| <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--frozen</code> (refused) |
+| <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--root</code> (<code>-r</code>, repeatable), <code>--frozen</code> (refused); detects default Git branch for <code>breaking.baseline</code> and rejects legacy v0 <code>easyp.yaml</code> |
 | <code>migrate</code> | <code>--dir</code>, <code>--module</code>, <code>--interactive</code>, <code>--write</code>, <code>--resolve-lock</code>, <code>--frozen</code> (refused) |
 | <code>validate-config</code> (<code>validate</code>) | <code>--config</code> (file or directory), <code>--format</code> (<code>-f</code>, default <code>json</code>) |
 | <code>ls-files</code> (<code>ls</code>) | <code>--include-imports</code> (<code>-I</code>, default <code>true</code>), <code>--format</code> (<code>-f</code>, <code>json</code> or <code>text</code>), <code>--frozen</code> |

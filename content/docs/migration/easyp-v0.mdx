@@ -17,7 +17,7 @@ easyp migrate --interactive --dir . --module github.com/acme/contracts
 
 The wizard asks for the project directory and module identity when those flags are omitted. An existing native manifest or the current directory's local Git origin can supply an identity suggestion; accepting a suggestion is still an explicit input step. This lookup does not contact a server or display Git credentials.
 
-It shows the actual candidate files before asking to proceed. When dependencies need verification, it asks separately for permission to resolve them and write their cache. After verification, it shows the complete plan, including the lock, and asks whether to apply it and create backups. Enter means **no** at both confirmations. Even prefilled <code>--write</code> and <code>--resolve-lock</code> do not bypass wizard confirmations. No plugin is executed.
+It shows the actual candidate files before asking to proceed. When dependencies or unpinned remote plugins need verification or resolution, it asks separately for permission to access the network and write the cache. After verification, it shows the complete plan, including the lock and pinned remote plugin versions, and asks whether to apply it and create backups. Enter means **no** at both confirmations. Even prefilled <code>--write</code> and <code>--resolve-lock</code> do not bypass wizard confirmations. No plugin is executed.
 
 Declining, Ctrl+C or EOF before application leaves project files unchanged. Cache entries from previously authorized resolution may remain. A change to the project during the prompts is detected instead of silently overwriting it. The existing restrictions and multi-file crash boundary still apply.
 
@@ -43,13 +43,13 @@ easyp migrate --dir . --module github.com/acme/contracts --resolve-lock
 easyp migrate --dir . --module github.com/acme/contracts --resolve-lock --write
 ~~~
 
-For a dependency-free project, <code>--resolve-lock</code> is unnecessary. With dependencies, <code>--write</code> without completed lock verification fails before writing the candidate configuration. No generation plugin is run by either command.
+For a dependency-free project with already-pinned (or local) plugins, <code>--resolve-lock</code> is unnecessary. With dependencies or unpinned remote plugins, <code>--write</code> without completed resolution fails before writing the candidate configuration. No generation plugin is run by either command.
 
 Modified legacy policy and manifest files receive byte-identical <code>.v0.bak</code> backups. Existing conflicting v1 files or backups are not overwritten. Original permissions are preserved when replacing a legacy file. The old <code>easyp.lock</code> remains unchanged as a historical record. A repeated migration of a validated v1 project is a no-op; it does not update dependencies.
 
 ## What is preserved
 
-The converter preserves the effective selected lint rules, exceptions, rule settings, and explicit legacy comment-suppression setting. It converts literal ignores and rule-specific prefix ignores to the corresponding v1 exclusions. Generation preserves plugin sources, argv, options, <code>with_imports</code>, and supported managed settings. Plugin output paths remain relative to the configuration directory.
+The converter preserves the effective selected lint rules, exceptions, rule settings, and explicit legacy comment-suppression setting, folding equivalent rule sets into canonical v1 presets (<code>STANDARD</code>, <code>BASIC</code>, <code>MINIMAL</code>, or <code>NONE</code>) with minimal <code>enable</code>/<code>disable</code> adjustments. It converts literal ignores and rule-specific prefix ignores to the corresponding v1 exclusions. Generation preserves plugin sources, argv, options, <code>with_imports</code>, and supported managed settings. Legacy <code>plugins.beta.easyp.tech</code> plugin hosts are automatically updated to <code>plugins.easyp.tech</code> with a warning, and unpinned <code>&lt;host&gt;/&lt;group&gt;/&lt;name&gt;</code> (or <code>:latest</code>) remote plugins are pinned to their highest published semantic version when <code>--resolve-lock</code> (or wizard network access) is authorized. Plugin output paths remain relative to the configuration directory.
 
 Legacy <code>direct</code> and <code>indirect</code> requirements are converted to native <code>require</code> directives. The tool proves that local generation keeps the same protobuf files and import paths, using whole roots, literal generation paths or exact package selectors.
 

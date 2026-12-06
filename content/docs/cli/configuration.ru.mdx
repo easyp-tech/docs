@@ -56,7 +56,7 @@ Frozen отклоняет все корневые <code>replace</code>, даже
 | <code>generate</code> (<code>g</code>) | <code>--config</code>, <code>--project</code> (повторяемый), <code>--all</code>, <code>--workspace</code>, <code>--descriptor_set_out</code>, <code>--descriptor_set_out_dir</code>, <code>--include_imports</code>, <code>--frozen</code> |
 | <code>mod</code> (<code>m</code>) <code>download/tidy/vendor/update</code> | <code>--frozen</code> (отклоняется в <code>tidy</code> и <code>update</code>) |
 | <code>get</code> | <code>--import-root</code> (повторяемый), <code>--frozen</code> (отклоняется) |
-| <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--frozen</code> (отклоняется) |
+| <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--root</code> (<code>-r</code>, повторяемый), <code>--frozen</code> (отклоняется); определяет базовую ветку Git для <code>breaking.baseline</code> и отклоняет legacy v0 <code>easyp.yaml</code> |
 | <code>migrate</code> | <code>--dir</code>, <code>--module</code>, <code>--interactive</code>, <code>--write</code>, <code>--resolve-lock</code>, <code>--frozen</code> (отклоняется) |
 | <code>validate-config</code> (<code>validate</code>) | <code>--config</code> (файл или каталог), <code>--format</code> (<code>-f</code>, по умолчанию <code>json</code>) |
 | <code>ls-files</code> (<code>ls</code>) | <code>--include-imports</code> (<code>-I</code>, по умолчанию <code>true</code>), <code>--format</code> (<code>-f</code>, <code>json</code> или <code>text</code>), <code>--frozen</code> |
