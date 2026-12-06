@@ -12,9 +12,9 @@ description: "Specification for protobuf.lock, the generated lockfile securing r
 <TypeTable
   type={{
     version: {
-      description: "Lockfile format version integer. Currently 1.",
-      type: "integer",
-      default: "1"
+      description: "Lockfile schema version. Currently 'v1'.",
+      type: "string",
+      default: "v1"
     },
     modules: {
       description: "Array of locked dependency module descriptors.",
@@ -65,7 +65,7 @@ description: "Specification for protobuf.lock, the generated lockfile securing r
 
 ~~~yaml
 # Illustrative values only; real entries are written by EasyP.
-version: 1
+version: v1
 modules:
   - source: github.com/acme/shared
     version: v1.2.3

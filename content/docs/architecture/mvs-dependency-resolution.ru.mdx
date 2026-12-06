@@ -68,7 +68,7 @@ replace github.com/acme/weather/v2 => ../weather-fork
 <code>protobuf.lock</code> записывает источник, выбранный тег или SHA, точный коммит и хеш содержимого. Его создают <code>get</code>, <code>mod tidy</code> и <code>mod update</code>. <code>mod download</code> использует точные коммиты из lock. Пример ниже показывает формат, а не реальные данные репозитория.
 
 ~~~yaml
-version: 1
+version: v1
 modules:
   - source: github.com/acme/common
     version: v1.3.0
