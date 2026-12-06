@@ -12,9 +12,9 @@ description: "Спецификация файла protobuf.lock, автомат�
 <TypeTable
   type={{
     version: {
-      description: "Целочисленная версия формата lock-файла. Текущая версия — 1.",
-      type: "integer",
-      default: "1"
+      description: "Версия схемы lock-файла. Текущая версия — 'v1'.",
+      type: "string",
+      default: "v1"
     },
     modules: {
       description: "Массив зафиксированных описателей модулей зависимостей.",
@@ -65,7 +65,7 @@ description: "Спецификация файла protobuf.lock, автомат�
 
 ~~~yaml
 # Условные значения; реальные записи создаёт EasyP.
-version: 1
+version: v1
 modules:
   - source: github.com/acme/shared
     version: v1.2.3
