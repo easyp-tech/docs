@@ -62,7 +62,7 @@ easyp get github.com/googleapis/googleapis
   <Tab value="Удалённый плагин (без локальной настройки)">
     ```yaml
     version: v1
-    generate:
+    inputs:
       modules: [github.com/acme/contracts]
     plugins:
       - remote: plugins.easyp.tech/protocolbuffers/go
@@ -83,7 +83,7 @@ easyp get github.com/googleapis/googleapis
 
     ```yaml
     version: v1
-    generate:
+    inputs:
       modules: [github.com/acme/contracts]
     plugins:
       - name: go

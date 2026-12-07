@@ -2,13 +2,13 @@
   "generatedBy": "scripts/sync-plugin-catalog.mjs",
   "service": {
     "repository": "https://github.com/easyp-tech/service",
-    "ref": "v1.3.2",
-    "commit": "397ceffc9496657947bd7680623217719c4912a5"
+    "ref": "v1.3.3",
+    "commit": "cac632989fc1ef19be645cf9fe1a1550124ea3ba"
   },
   "counts": {
-    "plugins": 80,
-    "versions": 1743,
-    "buildable": 1522,
+    "plugins": 82,
+    "versions": 1747,
+    "buildable": 1526,
     "pinned": 13
   },
   "plugins": [
@@ -1166,6 +1166,26 @@
         "v0.10.0",
         "v0.9.0",
         "v0.8.0"
+      ],
+      "pinned": null,
+      "source": null
+    },
+    {
+      "group": "easyp",
+      "name": "easydoc",
+      "versions": [
+        "v0.4.0"
+      ],
+      "pinned": null,
+      "source": null
+    },
+    {
+      "group": "easyp",
+      "name": "mcp",
+      "versions": [
+        "v1.2.0",
+        "v1.1.0",
+        "v1.0.0"
       ],
       "pinned": null,
       "source": null

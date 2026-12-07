@@ -194,7 +194,7 @@ inputs:
 
 plugins:
   - remote: plugins.easyp.tech/bufbuild/es
-    version: v2.0.0
+    version: v2.9.0
     out: ./src/gen
     opts:
       target: ts
@@ -267,7 +267,7 @@ The selected file's directory remains the base for plugin output paths. Module s
 
 Both configuration validation and generation reject unknown managed file or field options and values of the wrong type. EasyP supports **19 managed `file_option` values** (`go_package`, `go_package_prefix`, `java_package`, `java_package_prefix`, `java_package_suffix`, `java_multiple_files`, `java_outer_classname`, `java_string_check_utf8`, `csharp_namespace`, `csharp_namespace_prefix`, `ruby_package`, `ruby_package_suffix`, `php_namespace`, `php_metadata_namespace`, `php_metadata_namespace_suffix`, `objc_class_prefix`, `swift_prefix`, `optimize_for`, `cc_enable_arenas`) and **1 managed `field_option`** (`jstype`). Boolean options such as <code>java_multiple_files</code> and <code>cc_enable_arenas</code> require a YAML boolean, not a quoted string. String options require strings. <code>optimize_for</code> accepts <code>SPEED</code>, <code>CODE_SIZE</code> or <code>LITE_RUNTIME</code>; <code>jstype</code> accepts <code>JS_NORMAL</code>, <code>JS_STRING</code> or <code>JS_NUMBER</code>. Invalid rules cannot silently fall back to managed defaults.
 
-Place a remote version in the separate <code>version</code> field, not after a colon in the final plugin path. A server port in the host is allowed. For example, use <code>remote: localhost:8080/go</code> with <code>version: v1.2.3</code>.
+Place a remote version in the separate <code>version</code> field, not after a colon in the final plugin path. A server port in the host is allowed. For example, use <code>remote: localhost:8080/protocolbuffers/go</code> with <code>version: v1.36.11</code>.
 
 ## Package selection and imports
 
