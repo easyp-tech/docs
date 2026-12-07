@@ -12,11 +12,11 @@ export const en = {
   hero: {
     badge: {
       beta: "Beta",
-      license: "Apache 2.0 License"
+      license: "Apache 2.0 CLI & SDKs"
     },
     title: "The Modern Standard for",
     titleHighlight: "Protobuf Workflows",
-    subtitle: "A unified Git-native toolkit for linting, code generation, and dependency management. Fully Open Source.",
+    subtitle: "A unified Git-native toolkit for linting, code generation, and dependency management. Open-source CLI, compiler, and SDKs (Apache 2.0) with a free self-hosted plugin server (Elastic License 2.0).",
     exploreDocs: "Explore Documentation"
   },
   trustedBy: {
@@ -74,7 +74,7 @@ export const en = {
     },
     noVendorLock: {
       title: "No Vendor Lock-in",
-      description: "The entire platform is <strong>Open Source</strong> (Apache 2.0). Host the server yourself, anywhere. No per-user pricing tax."
+      description: "The CLI, compiler, and SDKs are <strong>Open Source</strong> (Apache 2.0), and the self-hosted plugin server is source-available under <strong>Elastic License 2.0</strong> (free Community tier). Host it yourself, anywhere — no per-user pricing tax."
     }
   },
   footer: {
@@ -97,6 +97,6 @@ export const en = {
     rights: `© ${new Date().getFullYear()} EasyP Tech. All rights reserved.`,
     privacy: "Privacy",
     terms: "Terms",
-    license: "Licensed under Apache 2.0"
+    license: "CLI & SDKs: Apache 2.0 · Service: Elastic 2.0"
   }
 };

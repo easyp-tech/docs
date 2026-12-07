@@ -62,7 +62,7 @@ Replace the empty plugin list in `easyp.gen.yaml`. Choose either a **remote plug
   <Tab value="Remote plugin (zero local setup)">
     ```yaml
     version: v1
-    generate:
+    inputs:
       modules: [github.com/acme/contracts]
     plugins:
       - remote: plugins.easyp.tech/protocolbuffers/go
@@ -83,7 +83,7 @@ Replace the empty plugin list in `easyp.gen.yaml`. Choose either a **remote plug
 
     ```yaml
     version: v1
-    generate:
+    inputs:
       modules: [github.com/acme/contracts]
     plugins:
       - name: go

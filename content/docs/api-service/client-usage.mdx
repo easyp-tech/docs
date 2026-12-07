@@ -43,7 +43,7 @@ a pinned semver tag `vX.Y.Z` (in EasyP v0.17 `easyp.yaml`, both are combined as
 |---|---|
 | scheme | Optional. `https://` or no scheme → TLS; `http://` → plaintext. |
 | host | A host containing `localhost` or `127.0.0.1` is always plaintext unless `https://` is given. |
-| port | Optional. Without it, the easyp CLI defaults to `:443` — even when `http://` is specified, so include an explicit port for plaintext services (for example `localhost:23410`). The Helm chart's ingress serves on 443; a bare service listens on 23410. |
+| port | Optional. Without it, the easyp CLI defaults to `:443` for TLS connections and `:80` for `http://` or loopback (`localhost` / `127.0.0.1`) plaintext connections, so include an explicit port when talking to a bare local service (for example `localhost:23410`). The Helm chart's ingress serves on 443; a bare service listens on 23410. |
 | group/name | Must match a registered plugin. |
 | version | Required in EasyP v1 (`version: vX.Y.Z`, separate from `remote:`; embedding `:version` in `remote:` or using `latest` is rejected). Direct gRPC/SDK callers — or EasyP v0.17 configs omitting `:version` — resolve `latest` to the highest registered version compared by number (`v1.36.11` over `v1.36.9`). |
 

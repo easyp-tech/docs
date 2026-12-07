@@ -192,7 +192,7 @@ inputs:
 
 plugins:
   - remote: plugins.easyp.tech/bufbuild/es
-    version: v2.0.0
+    version: v2.9.0
     out: ./src/gen
     opts:
       target: ts
@@ -265,7 +265,7 @@ plugins:
 
 Валидация конфигурации и генерация отклоняют неизвестные file/field options и значения неподходящего типа. EasyP поддерживает **19 управляемых `file_option`** (`go_package`, `go_package_prefix`, `java_package`, `java_package_prefix`, `java_package_suffix`, `java_multiple_files`, `java_outer_classname`, `java_string_check_utf8`, `csharp_namespace`, `csharp_namespace_prefix`, `ruby_package`, `ruby_package_suffix`, `php_namespace`, `php_metadata_namespace`, `php_metadata_namespace_suffix`, `objc_class_prefix`, `swift_prefix`, `optimize_for`, `cc_enable_arenas`) и **1 управляемую `field_option`** (`jstype`). Булевым опциям вроде <code>java_multiple_files</code> и <code>cc_enable_arenas</code> нужен YAML boolean, а не строка в кавычках. Строковым опциям нужны строки. <code>optimize_for</code> принимает <code>SPEED</code>, <code>CODE_SIZE</code> или <code>LITE_RUNTIME</code>; <code>jstype</code> — <code>JS_NORMAL</code>, <code>JS_STRING</code> или <code>JS_NUMBER</code>. Неверное правило не должно незаметно заменяться стандартными managed-настройками.
 
-Версию remote-плагина указывайте отдельным полем <code>version</code>, а не после двоеточия в последнем сегменте пути. Порт сервера в имени хоста допустим. Например, <code>remote: localhost:8080/go</code> вместе с <code>version: v1.2.3</code>.
+Версию remote-плагина указывайте отдельным полем <code>version</code>, а не после двоеточия в последнем сегменте пути. Порт сервера в имени хоста допустим. Например, <code>remote: localhost:8080/protocolbuffers/go</code> вместе с <code>version: v1.36.11</code>.
 
 ## Выбор пакетов и импорты
 

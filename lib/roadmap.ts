@@ -2,7 +2,7 @@ import type { AppLocale } from './i18n'
 
 /**
  * The public roadmap. Statuses were checked against releases and merged PRs on
- * 2026-12-05: "shipped" means in a published release, "now" means being worked
+ * 2026-12-07: "shipped" means in a published release, "now" means being worked
  * on or merged but not yet released. Order inside "next" is the order of work;
  * there are no dates on purpose.
  */
@@ -54,7 +54,15 @@ const en = {
   shippedBody: 'Released and available today, newest first.',
   shipped: [
     {
-      date: '2026-12-05',
+      date: '2026-12-07',
+      product: 'service',
+      version: 'v1.3.3',
+      title: 'Service 1.3.3 and protoc-gen-mcp in the registry',
+      body: 'Published easyp/mcp (protoc-gen-mcp v1.0.0–v1.2.0) and easyp/easydoc (v0.4.0) to plugins.easyp.tech, fixed HTTPS >16 MiB S3/MinIO uploads with SHA-256 checksums, hardened HTTP/MCP rate and body limits, fixed Helm NetworkPolicy MCP ingress and standalone Go SDK module resolution, and enabled live license.file reloads.',
+      url: `${SERVICE_RELEASE}v1.3.3`,
+    },
+    {
+      date: '2026-12-07',
       product: 'cli',
       version: 'v1.0.0',
       title: 'easyp 1.0 stable',
@@ -205,7 +213,6 @@ const en = {
           body: 'The same request with the same plugin is answered without running it.',
         },
         { title: 'Smaller, faster requests', body: 'Compressed requests and a faster plugin cold start.' },
-        { title: 'protoc-gen-mcp in the registry' },
         { title: 'easyp-svc migrate down', body: 'Run the migration rollbacks that already exist.' },
         { title: 'A slimmer Go SDK', body: 'Without the MCP dependencies for clients that do not need them.' },
       ],
@@ -291,7 +298,15 @@ const ru: typeof en = {
   shippedBody: 'Вышло и доступно уже сейчас, от новых к старым.',
   shipped: [
     {
-      date: '2026-12-05',
+      date: '2026-12-07',
+      product: 'service',
+      version: 'v1.3.3',
+      title: 'Сервис 1.3.3 и protoc-gen-mcp в реестре',
+      body: 'Опубликованы easyp/mcp (protoc-gen-mcp v1.0.0–v1.2.0) и easyp/easydoc (v0.4.0) на plugins.easyp.tech, исправлена загрузка архивов >16 MiB в MinIO по HTTPS через SHA-256 checksum, добавлены лимиты и защита HTTP/MCP, поправлены Helm NetworkPolicy для MCP и автономная сборка Go SDK, а также горячая перечитка license.file.',
+      url: `${SERVICE_RELEASE}v1.3.3`,
+    },
+    {
+      date: '2026-12-07',
       product: 'cli',
       version: 'v1.0.0',
       title: 'Стабильный easyp 1.0',
@@ -439,7 +454,6 @@ const ru: typeof en = {
       now: [
         { title: 'Кэш результатов генерации', body: 'Тот же запрос с тем же плагином — готовый ответ без запуска.' },
         { title: 'Запросы меньше и быстрее', body: 'Сжатие запросов и более быстрый холодный старт плагина.' },
-        { title: 'protoc-gen-mcp в реестре' },
         { title: 'easyp-svc migrate down', body: 'Запуск уже написанных откатов миграций.' },
         { title: 'Лёгкий Go SDK', body: 'Без MCP-зависимостей для клиентов, которым они не нужны.' },
       ],
