@@ -9,13 +9,13 @@ Run dependency verification, linting, breaking checks, and generation as separat
 
 This example assumes a root <code>protobuf.mod</code> and committed <code>protobuf.lock</code>, a root <code>easyp.yaml</code>, schemas in <code>proto</code>, and a root <code>easyp.gen.yaml</code> writing to tracked files under <code>gen</code>.
 
-The workflow below installs a pinned EasyP v1 release with SHA-256 verification on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.0.0`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
+The workflow below installs a pinned EasyP v1 release with SHA-256 verification on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.0.1`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
 
 Local and bundled plugins cannot use a YAML <code>version</code> pin; their versions are controlled by the installed executables and EasyP binary. Remote plugins require a separate pinned semantic <code>version</code> in <code>easyp.gen.yaml</code>.
 
 ## Official GitHub Actions (`easyp-tech/actions`)
 
-The [official EasyP GitHub Actions](https://github.com/easyp-tech/actions) install and cache SHA-256-verified EasyP binaries across Linux, macOS, and Windows runners, run `--frozen` automatically when `protobuf.lock` is present, and emit inline PR annotations for config validation, linting, and breaking changes:
+The [official EasyP GitHub Actions](https://github.com/easyp-tech/actions) install and cache SHA-256-verified EasyP binaries across Linux, macOS, and Windows runners (`easyp-tech/actions@v1` or `easyp-tech/actions/setup@v1`), run `--frozen` automatically when `protobuf.lock` is present, and emit inline PR annotations for config validation, linting, and breaking changes:
 
 ~~~yaml
 name: protobuf-ci
@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 env:
-  EASYP_VERSION: "v1.0.0"
+  EASYP_VERSION: "v1.0.1"
 
 jobs:
   verify:
@@ -74,7 +74,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      EASYP_VERSION: "1.0.0"
+      EASYP_VERSION: "1.0.1"
     steps:
       - uses: actions/checkout@v4
         with:
