@@ -1,9 +1,9 @@
 ---
 title: "CLI"
-description: "EasyP v1 command-line toolkit: lint, breaking, generate, mod, get, migrate, validate-config, and more."
+description: "EasyP v1 command-line toolkit: lint, breaking, generate, mod, get, lsp, migrate, validate-config, and more."
 ---
 
-The EasyP CLI is the local toolkit for Protocol Buffers workflows, powered by the built-in pure-Go `easyprotoc` compiler (no `protoc` required). Release archives, Homebrew, and Go installs also ship the `easyp-mcp` stdio server for AI clients.
+The EasyP CLI is the local toolkit for Protocol Buffers workflows, powered by the built-in pure-Go `easyprotoc` compiler (no `protoc` required). It includes the built-in `easyp lsp` language server for editors, and release archives, Homebrew, and Go installs also ship the `easyp-mcp` stdio server for AI clients.
 
 | Command | Alias | Purpose |
 |---------|-------|---------|
@@ -12,6 +12,7 @@ The EasyP CLI is the local toolkit for Protocol Buffers workflows, powered by th
 | `easyp generate` | `g` | Run built-in WASM, local (`name`/`path`/`command`), or remote plugins and export descriptors |
 | `easyp mod` | `m` | Manage Git-based dependencies (`download`, `tidy`, `update`, `vendor`) |
 | `easyp get` | — | Add a direct Git module (`<module>[@version\|@tag\|@commit]`) and resolve transitive dependencies |
+| `easyp lsp` | — | Run the built-in Protocol Buffers Language Server (LSP 3.17) over stdio |
 | `easyp init` | `i` | Initialize native v1 `protobuf.mod`, `easyp.yaml`, and `easyp.gen.yaml` |
 | `easyp migrate` | — | Guided wizard or preview-first migration from EasyP v0 to v1 |
 | `easyp validate-config` | `validate` | Recursively validate v1 configuration, named profiles, and module/lock files |
@@ -26,4 +27,5 @@ The EasyP CLI is the local toolkit for Protocol Buffers workflows, powered by th
 - [Breaking changes](/docs/cli/breaking-changes)
 - [Generator](/docs/cli/generator)
 - [Package manager](/docs/cli/package-manager)
+- [Language server (LSP)](/docs/cli/lsp)
 - [Auto-completion](/docs/cli/auto-completion)

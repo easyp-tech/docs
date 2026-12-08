@@ -1,9 +1,9 @@
 ---
 title: "CLI"
-description: "CLI EasyP v1: lint, breaking, generate, mod, get, migrate, validate-config и другие команды."
+description: "CLI EasyP v1: lint, breaking, generate, mod, get, lsp, migrate, validate-config и другие команды."
 ---
 
-CLI EasyP — локальный инструментарий для работы с Protocol Buffers на базе встроенного pure-Go компилятора `easyprotoc` (без установки `protoc`). Архивы релизов, Homebrew и сборка через Go также включают stdio MCP-сервер `easyp-mcp` для ИИ-клиентов.
+CLI EasyP — локальный инструментарий для работы с Protocol Buffers на базе встроенного pure-Go компилятора `easyprotoc` (без установки `protoc`). Он включает встроенный языковой сервер `easyp lsp` для редакторов, а архивы релизов, Homebrew и сборка через Go также поставляют stdio MCP-сервер `easyp-mcp` для ИИ-клиентов.
 
 | Команда | Алиас | Назначение |
 |---------|-------|------------|
@@ -12,6 +12,7 @@ CLI EasyP — локальный инструментарий для работ�
 | `easyp generate` | `g` | Запуск встроенных WASM-, локальных (`name`/`path`/`command`) и удалённых плагинов, экспорт дескрипторов |
 | `easyp mod` | `m` | Управление Git-зависимостями (`download`, `tidy`, `update`, `vendor`) |
 | `easyp get` | — | Добавление прямой Git-зависимости (`<модуль>[@версия\|@тег\|@коммит]`) и разрешение транзитивного графа |
+| `easyp lsp` | — | Запуск встроенного языкового сервера Protocol Buffers (LSP 3.17) поверх stdio |
 | `easyp init` | `i` | Инициализация нативных файлов v1: `protobuf.mod`, `easyp.yaml` и `easyp.gen.yaml` |
 | `easyp migrate` | — | Интерактивный мастер или предпросмотр миграции с EasyP v0 на v1 |
 | `easyp validate-config` | `validate` | Рекурсивная проверка конфигов, именованных профилей и модульных/lock-файлов v1 |
@@ -26,4 +27,5 @@ CLI EasyP — локальный инструментарий для работ�
 - [Breaking changes](/ru/docs/cli/breaking-changes)
 - [Генератор](/ru/docs/cli/generator)
 - [Менеджер пакетов](/ru/docs/cli/package-manager)
+- [Языковой сервер (LSP)](/ru/docs/cli/lsp)
 - [Автодополнение](/ru/docs/cli/auto-completion)

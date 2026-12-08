@@ -3,7 +3,7 @@ title: "Документация EasyP"
 description: "Современный инструментарий Protocol Buffers — pure-Go компилятор, линтинг, Git-зависимости, генерация кода и проверка совместимости."
 ---
 
-EasyP v1 — современный инструментарий для Protocol Buffers со встроенным pure-Go компилятором (`easyprotoc`, без установки `protoc`), поддержкой Protobuf Editions 2023, 44 правилами линтинга, 69 проверками breaking changes, Git-нативным управлением зависимостями (MVS), 15 встроенными WASM-плагинами, локальной и удалённой генерацией кода и MCP-сервером `easyp-mcp` для ИИ-инструментов.
+EasyP v1 — современный инструментарий для Protocol Buffers со встроенным pure-Go компилятором (`easyprotoc`, без установки `protoc`), поддержкой Protobuf Editions 2023, 44 правилами линтинга, 69 проверками breaking changes, Git-нативным управлением зависимостями (MVS), 15 встроенными WASM-плагинами, локальной и удалённой генерацией кода, встроенным языковым сервером `easyp lsp` и MCP-сервером `easyp-mcp` для ИИ-инструментов.
 
 <Callout type="info">
 Впервые здесь? Начните с [Быстрого старта](/ru/docs/introduction/quickstart) или [установки EasyP v1](/ru/docs/introduction/install). Переходите с v0? Используйте руководство по [миграции с EasyP v0](/ru/docs/migration/easyp-v0).
@@ -17,7 +17,7 @@ EasyP v1 — современный инструментарий для Protocol
 
 ## Основные разделы
 
-- [CLI](/ru/docs/cli) — команды, флаги, линтер, проверка breaking changes, генератор кода и менеджер пакетов
+- [CLI](/ru/docs/cli) — команды, флаги, линтер, проверка breaking changes, генератор кода, менеджер пакетов и языковой сервер (LSP)
 - [Руководства](/ru/docs/guides/adding-dependency) — практические сценарии: зависимости, мультитаргет-генерация, общие политики линтинга, CI-проверки и миграция с Buf
 - [Справочник](/ru/docs/reference/easyp-yaml) — схемы файлов `easyp.yaml`, `easyp.gen.yaml`, `protobuf.mod` и `protobuf.lock`
 - [Архитектура](/ru/docs/architecture/mvs-dependency-resolution) — алгоритм Minimal Version Selection (MVS), селективный `dirhash` и верификация lock-файла
@@ -29,4 +29,4 @@ EasyP v1 — современный инструментарий для Protocol
 ## Экосистема
 
 - [Каталог плагинов](/ru/plugins) — готовые удалённые плагины на `plugins.easyp.tech`
-- [Дорожная карта](/ru/roadmap) — вышедшие возможности v1.0 и дальнейшие планы
+- [Дорожная карта](/ru/roadmap) — вышедшие возможности v1 и дальнейшие планы

@@ -32,7 +32,7 @@ Working with Protocol Buffers across projects often creates unnecessary friction
 EasyP replaces fragile `protoc` scripts with a self-contained v1 workflow built around four pillars:
 
 ### Built-in Pure-Go Compiler (`easyprotoc`)
-EasyP v1 compiles `.proto` files with its own pure-Go compiler, **`easyprotoc`** (`v0.1.1`) — **no `protoc` installation is required** and third-party compiler/parser wrappers (`protocompile`, `go-protoparser`) are no longer needed:
+EasyP v1 compiles `.proto` files with its own pure-Go compiler, **`easyprotoc`** (`v0.3.0`) — **no `protoc` installation is required** and third-party compiler/parser wrappers (`protocompile`, `go-protoparser`) are no longer needed:
 - Produces `FileDescriptorSet` output equivalent to `protoc` (verified on the full `googleapis` corpus in CI), including source info, comments, and custom options
 - Ships standard `google/protobuf/*.proto` well-known types built in
 - Supports **proto2**, **proto3**, and **Protobuf Editions 2023**
@@ -59,7 +59,7 @@ Release archives, Homebrew, and Go installs also provide `easyp-mcp`, a stdio Mo
 | **Breaking Change Detection** | 69 descriptor-backed rules across `FILE`, `PACKAGE`, `WIRE_JSON`, and `WIRE` profiles compared against any Git branch, tag, or commit. |
 | **Git-Native Package Manager** | MVS dependency resolution, `easyp get`, `mod tidy`/`download`/`update`/`vendor`, local `replace`, and cryptographic `protobuf.lock` verification. |
 | **Flexible Code Generation** | 15 built-in WASM plugins, local `PATH`/`path`/`command` plugins, and hosted or self-hosted remote plugins via EasyP API Service. |
-| **Developer & Agent Experience** | `easyp validate-config`, `--format json`, bash/zsh completions, and the `easyp-mcp` stdio server. |
+| **Developer & Agent Experience** | `easyp lsp` language server, `easyp validate-config`, `--format json`, bash/zsh completions, and the `easyp-mcp` stdio server. |
 
 ## Supported Plugin Sources
 

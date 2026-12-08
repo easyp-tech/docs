@@ -3,7 +3,7 @@ title: "EasyP Documentation"
 description: "Modern Protocol Buffers toolkit — pure-Go compiler, linting, Git-native dependencies, code generation, and breaking-change checks."
 ---
 
-EasyP v1 is a modern Protocol Buffers toolkit powered by its own pure-Go compiler (`easyprotoc`, no `protoc` required) with Protobuf Editions 2023 support, 44 lint rules, 69 breaking-change checks, Git-native MVS dependency management, 15 built-in WASM plugins, local and remote code generation, and the `easyp-mcp` stdio server for AI tools.
+EasyP v1 is a modern Protocol Buffers toolkit powered by its own pure-Go compiler (`easyprotoc`, no `protoc` required) with Protobuf Editions 2023 support, 44 lint rules, 69 breaking-change checks, Git-native MVS dependency management, 15 built-in WASM plugins, local and remote code generation, the built-in `easyp lsp` language server, and the `easyp-mcp` stdio server for AI tools.
 
 <Callout type="info">
 New here? Start with the [Quickstart](/docs/introduction/quickstart) or [Install EasyP v1](/docs/introduction/install). Upgrading from v0? Follow the [Migration from EasyP v0](/docs/migration/easyp-v0) guide.
@@ -17,7 +17,7 @@ New here? Start with the [Quickstart](/docs/introduction/quickstart) or [Install
 
 ## Core documentation
 
-- [CLI](/docs/cli) — commands, flags, linter, breaking changes, code generator, and package manager
+- [CLI](/docs/cli) — commands, flags, linter, breaking changes, code generator, package manager, and language server (LSP)
 - [Guides](/docs/guides/adding-dependency) — practical workflows for dependencies, multi-target generation, shared lint policies, CI breaking checks, and Buf migration
 - [Reference](/docs/reference/easyp-yaml) — schemas for `easyp.yaml`, `easyp.gen.yaml`, `protobuf.mod`, and `protobuf.lock`
 - [Architecture](/docs/architecture/mvs-dependency-resolution) — Minimal Version Selection (MVS), selective `dirhash`, and lockfile verification
@@ -29,4 +29,4 @@ New here? Start with the [Quickstart](/docs/introduction/quickstart) or [Install
 ## Ecosystem
 
 - [Plugin Registry](/plugins) — browse hosted remote plugins at `plugins.easyp.tech`
-- [Roadmap](/roadmap) — shipped v1.0 milestones and upcoming work
+- [Roadmap](/roadmap) — shipped v1 milestones and upcoming work

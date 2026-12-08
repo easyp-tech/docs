@@ -1,0 +1,96 @@
+---
+title: "Языковой сервер (LSP)"
+description: "Встроенный языковой сервер Protocol Buffers (LSP 3.17) поверх stdio: live-диагностика компилятора и линтера, навигация, автодополнение, переименование, форматирование и быстрые исправления."
+---
+
+`easyp lsp` (доступен начиная с `easyp v1.1.0`) запускает встроенный сервер Language Server Protocol (3.17) по протоколу JSON-RPC 2.0 поверх `stdio`. Он работает напрямую на pure-Go компиляторе `easyprotoc` (`v0.3.0+`) и линтере EasyP v1 — внешний `protoc`, `clang-format` или отдельный бинарник языкового сервера не требуются.
+
+## Команда и флаги
+
+```bash
+easyp lsp [--stdio] [--config <path>]
+```
+
+| Флаг | По умолчанию | Описание |
+|------|--------------|----------|
+| `--stdio` | `true` | Обмен сообщениями через стандартный ввод/вывод с фреймингом JSON-RPC 2.0 `Content-Length`. |
+| `--config <path>` | — | Явно указать файл политики `easyp.yaml` вместо автоматического поиска от корня рабочего пространства. |
+| `--debug`, `-d` (`EASYP_DEBUG`) | `false` | Глобальный флаг (`easyp --debug lsp --stdio`), включающий отладочные логи в `stderr`. По умолчанию `stderr` остаётся пустым. |
+
+## Рабочее пространство и разрешение модулей
+
+- Читает `protobuf.mod` (`roots` и локальные директивы `replace`), закреплённые зависимости из кеша `~/.easyp/v1` (или `$EASYPPATH`), каталог `easyp_vendor/` и политики линтинга `easyp.yaml` (включая `extends`).
+- Индексирует `.proto`-файлы лениво по требованию, благодаря чему монорепозитории на тысячи файлов стартуют за миллисекунды, на `didChange` пересчитываются только редактируемый буфер и его прямые импортёры, а при синтаксических ошибках сохраняется последний валидный AST.
+- Стандартные Well-Known Types `google/protobuf/*.proto` разрешаются из встроенного бандла компилятора и при переходе к определению материализуются в режиме только для чтения в `~/.easyp/v1/wkt/` (`$EASYPPATH/v1/wkt/`).
+- Работает без конфигурации в обычном каталоге с `.proto`-файлами без `protobuf.mod` и `easyp.yaml`.
+
+<Callout type="info">
+`easyp lsp` никогда не изменяет `protobuf.lock` и не скачивает зависимости по сети. Если в `protobuf.mod` объявлены удалённые Git-зависимости, которых ещё нет в локальном кеше, выполните один раз `easyp mod download`.
+</Callout>
+
+## Поддерживаемые возможности LSP
+
+| Возможность | Методы LSP | Поведение |
+|-------------|------------|-----------|
+| **Live-диагностика** | `textDocument/publishDiagnostics` (`didOpen`, `didChange`, `didSave`, `didClose`) | Показывает ошибки компиляции (`source: "easyp-compile"`) и предупреждения правил `easyp.yaml` в памяти (`source: "easyp-lint"`, `code: "<RULE>"`) для несохранённых буферов. |
+| **Переход к определению** | `textDocument/definition` | Переходит к объявлениям message, enum, service, RPC, полей, пользовательских опций и строк `import "..."` по локальным `roots`, каталогам `replace`, кешированным модулям `protobuf.lock`, `easyp_vendor/` и read-only Well-Known Types. |
+| **Документация по наведению** | `textDocument/hover` | Отображает сигнатуры объявлений, полные имена, номера и типы полей, а также ведущие и хвостовые комментарии исходника в Markdown. |
+| **Символы документа и проекта** | `textDocument/documentSymbol`, `workspace/symbol` | Иерархическая структура открытых файлов и мгновенный поиск символов по всему рабочему пространству, включая ещё не проиндексированные файлы, через лёгкий фоновый сканер. |
+| **Контекстное автодополнение** | `textDocument/completion` | Подсказывает пути импортов, доступные в области видимости типы message/enum, встроенные и пользовательские опции, ключевые слова `syntax`/`edition`, а также следующий свободный номер поля или значения enum (пропуская диапазоны `reserved` и `19000..19999`). |
+| **Поиск ссылок** | `textDocument/references` | Находит использования типов, импортов и опций во всех файлах рабочего пространства (с поддержкой `includeDeclaration`). |
+| **Безопасное переименование** | `textDocument/prepareRename`, `textDocument/rename` | Переименовывает локальные символы во всех ссылающихся файлах, сохраняя квалификаторы пакетов в местах использования и запрещая правки во внешних зависимостях и Well-Known Types. |
+| **Семантическая подсветка** | `textDocument/semanticTokens/full` | Семантические токены для пакетов, типов, enum, значений enum, сервисов, RPC, полей, ключевых слов, строк, чисел и комментариев, включая модификаторы `deprecated` и `defaultLibrary`. |
+| **Форматирование** | `textDocument/formatting` | Встроенный в `easyprotoc` форматтер `.proto` с отступом 2 пробела без потери комментариев (ведущих, хвостовых и отдельно стоящих), не требующий `clang-format`. |
+| **Быстрые исправления** | `textDocument/codeAction` (`quickfix`) | Удаляет неиспользуемые импорты (`IMPORT_USED`), переименовывает идентификаторы по всем ссылкам для правил именования (`FIELD_LOWER_SNAKE_CASE`, `ENUM_VALUE_UPPER_SNAKE_CASE`, `MESSAGE_PASCAL_CASE`, `SERVICE_PASCAL_CASE`, `RPC_PASCAL_CASE`, `ENUM_PASCAL_CASE`) и вставляет `// easyp:disable <RULE>`, когда в `easyp.yaml` включено `allow_comment_ignores: true`. |
+
+## Настройка редакторов
+
+<Tabs items={["Neovim", "Helix", "Zed", "VS Code"]}>
+  <Tab value="Neovim">
+    Нативная настройка LSP в Neovim 0.11+:
+
+    ```lua
+    vim.lsp.config('easyp', {
+      cmd = { 'easyp', 'lsp', '--stdio' },
+      filetypes = { 'proto' },
+      root_markers = { 'protobuf.mod', 'easyp.yaml', '.git' },
+    })
+    vim.lsp.enable('easyp')
+    ```
+  </Tab>
+  <Tab value="Helix">
+    Добавьте `easyp` в `~/.config/helix/languages.toml`:
+
+    ```toml
+    [language-server.easyp]
+    command = "easyp"
+    args = ["lsp", "--stdio"]
+
+    [[language]]
+    name = "protobuf"
+    language-servers = ["easyp"]
+    auto-format = true
+    ```
+  </Tab>
+  <Tab value="Zed">
+    Укажите бинарник языкового сервера Protobuf в `settings.json` редактора Zed:
+
+    ```json
+    {
+      "lsp": {
+        "protobuf-language-server": {
+          "binary": {
+            "path": "easyp",
+            "arguments": ["lsp", "--stdio"]
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab value="VS Code">
+    Настройте любой универсальный LSP-клиент или расширение языкового сервера Protobuf на запуск `easyp` с аргументами `["lsp", "--stdio"]` (например, указав путь к серверу `"easyp"` и аргументы `["lsp", "--stdio"]`).
+
+    Отдельное официальное расширение для VS Code — следующее в [дорожной карте](/ru/roadmap).
+  </Tab>
+</Tabs>

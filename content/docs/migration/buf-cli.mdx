@@ -21,6 +21,7 @@ EasyP v1 replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock` with three focused 
 | `buf lint` | `easyp lint` | Runs effective `easyp.yaml` lint policy |
 | `buf breaking --against .git#branch=main` | `easyp breaking --against main` | Compares against any local Git branch, tag, or commit SHA |
 | `buf generate` | `easyp generate` (`easyp g`) | Runs plugins for the nearest `easyp.gen.yaml` (`--project`, `--all`, or `--config <file>`) |
+| `buf beta lsp` | [`easyp lsp`](/docs/cli/lsp) | Built-in LSP 3.17 server over stdio (live lint & compile diagnostics, navigation, completion, rename, formatting, quick fixes) |
 
 ## Quick checklist
 

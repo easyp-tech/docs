@@ -12,7 +12,7 @@ include:
   - remote: 'https://easyp.tech/ci/gitlab.yml'
 
 variables:
-  EASYP_VERSION: "v1.0.1"
+  EASYP_VERSION: "v1.1.0"
   EASYP_PROTO_PATH: "proto"
   EASYP_GEN_CHECK_PATH: "gen"
 
@@ -41,11 +41,11 @@ If a generation job needs local `protoc-gen-*` plugins, override `image:` on `pr
 
 ## Standalone `.gitlab-ci.yml`
 
-Use a pinned EasyP v1 image such as `ghcr.io/easyp-tech/easyp:v1.0.1` (or a derived project image that also includes any required local `protoc-gen-*` executables; remote and 15 built-in WASM plugins require no extra local binaries). Commit your configs and `protobuf.lock`. This example has one module and a root generation config; in a monorepo run module commands per module and explicitly select generation projects with `--project` or `--all`.
+Use a pinned EasyP v1 image such as `ghcr.io/easyp-tech/easyp:v1.1.0` (or a derived project image that also includes any required local `protoc-gen-*` executables; remote and 15 built-in WASM plugins require no extra local binaries). Commit your configs and `protobuf.lock`. This example has one module and a root generation config; in a monorepo run module commands per module and explicitly select generation projects with `--project` or `--all`.
 
 ~~~yaml
 image:
-  name: ghcr.io/easyp-tech/easyp:v1.0.1
+  name: ghcr.io/easyp-tech/easyp:v1.1.0
   entrypoint: [""]
 
 variables:
@@ -68,4 +68,4 @@ contracts:
 
 Adjust `main` and `gen` to the project baseline and output directory. Passing `--frozen` enforces the committed `protobuf.lock` and rejects any local `replace` directives in CI. The last assertion catches newly generated untracked files. Do not mask breaking failures with `|| echo`. Configure private Git access through the runner; do not put credentials into EasyP YAML.
 
-On standard Linux runners without a prebuilt `ghcr.io/easyp-tech/easyp` image, install a pinned release in `before_script` with SHA-256 verification: `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.0.1`.
+On standard Linux runners without a prebuilt `ghcr.io/easyp-tech/easyp` image, install a pinned release in `before_script` with SHA-256 verification: `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.0`.
