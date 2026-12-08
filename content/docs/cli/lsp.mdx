@@ -1,0 +1,96 @@
+---
+title: "Language server (LSP)"
+description: "Built-in Protocol Buffers Language Server (LSP 3.17) over stdio: live compile and lint diagnostics, navigation, completion, rename, formatting, and quick fixes."
+---
+
+`easyp lsp` (available since `easyp v1.1.0`) starts a built-in Language Server Protocol (3.17) server speaking JSON-RPC 2.0 over `stdio`. It runs directly on the pure-Go `easyprotoc` compiler (`v0.3.0+`) and the EasyP v1 linter — no external `protoc`, `clang-format`, or separate language-server binary is required.
+
+## Command and flags
+
+```bash
+easyp lsp [--stdio] [--config <path>]
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--stdio` | `true` | Communicate over standard input/output using JSON-RPC 2.0 `Content-Length` framing. |
+| `--config <path>` | — | Load an explicit `easyp.yaml` policy file instead of discovering `easyp.yaml` from the workspace root. |
+| `--debug`, `-d` (`EASYP_DEBUG`) | `false` | Global flag (`easyp --debug lsp --stdio`) that writes debug logs to `stderr`. By default `stderr` stays silent. |
+
+## Workspace and module resolution
+
+- Reads `protobuf.mod` (`roots` and local `replace` directives), locked dependencies cached under `~/.easyp/v1` (or `$EASYPPATH`), `easyp_vendor/`, and `easyp.yaml` lint policies (including `extends`).
+- Indexes `.proto` files lazily on demand so multi-thousand-file monorepos initialize in milliseconds, re-evaluates only the edited buffer and direct importers on `didChange`, and retains the last valid AST while typing syntax errors.
+- Standard `google/protobuf/*.proto` Well-Known Types resolve from the embedded compiler bundle and materialize as read-only files under `~/.easyp/v1/wkt/` (`$EASYPPATH/v1/wkt/`) when jumping to their definitions.
+- Works zero-config in plain directories of `.proto` files without `protobuf.mod` or `easyp.yaml`.
+
+<Callout type="info">
+`easyp lsp` never mutates `protobuf.lock` or downloads dependencies over the network. If your `protobuf.mod` declares remote Git dependencies that are not cached locally yet, run `easyp mod download` once beforehand.
+</Callout>
+
+## Supported LSP capabilities
+
+| Capability | LSP Method(s) | Behavior |
+|------------|---------------|----------|
+| **Live diagnostics** | `textDocument/publishDiagnostics` (`didOpen`, `didChange`, `didSave`, `didClose`) | Reports compiler errors (`source: "easyp-compile"`) and live in-memory `easyp.yaml` lint warnings (`source: "easyp-lint"`, `code: "<RULE>"`) on unsaved buffers. |
+| **Go to definition** | `textDocument/definition` | Resolves messages, enums, services, RPCs, fields, custom options, and `import "..."` strings across local `roots`, `replace` directories, cached `protobuf.lock` modules, `easyp_vendor/`, and read-only Well-Known Types. |
+| **Hover documentation** | `textDocument/hover` | Displays declaration signatures, fully qualified names, field numbers/types, and leading/trailing source comments in Markdown. |
+| **Document & workspace symbols** | `textDocument/documentSymbol`, `workspace/symbol` | Hierarchical outline for open files plus instant workspace-wide symbol search across unindexed files via a lightweight background scanner. |
+| **Context-aware completion** | `textDocument/completion` | Completes import paths, scoped message/enum types, built-in and custom options, `syntax`/`edition` keywords, and the next available field or enum tag number (skipping `reserved` ranges and `19000..19999`). |
+| **Find references** | `textDocument/references` | Finds type, import, and option references across workspace files (with optional `includeDeclaration`). |
+| **Safe rename** | `textDocument/prepareRename`, `textDocument/rename` | Renames local symbols across referencing files while preserving package qualifiers at call sites and refusing edits to external dependencies or Well-Known Types. |
+| **Semantic tokens** | `textDocument/semanticTokens/full` | Semantic highlighting for packages, types, enums, enum members, services, RPCs, properties, keywords, strings, numbers, and comments, including `deprecated` and `defaultLibrary` modifiers. |
+| **Formatting** | `textDocument/formatting` | Lossless 2-space `.proto` formatter built into `easyprotoc` that preserves all leading, trailing, and detached comments without `clang-format`. |
+| **Quick-fix code actions** | `textDocument/codeAction` (`quickfix`) | Removes unused imports (`IMPORT_USED`), renames identifiers across references for naming rules (`FIELD_LOWER_SNAKE_CASE`, `ENUM_VALUE_UPPER_SNAKE_CASE`, `MESSAGE_PASCAL_CASE`, `SERVICE_PASCAL_CASE`, `RPC_PASCAL_CASE`, `ENUM_PASCAL_CASE`), and inserts `// easyp:disable <RULE>` when `allow_comment_ignores: true` is enabled in `easyp.yaml`. |
+
+## Editor setup
+
+<Tabs items={["Neovim", "Helix", "Zed", "VS Code"]}>
+  <Tab value="Neovim">
+    With Neovim 0.11+ native LSP configuration:
+
+    ```lua
+    vim.lsp.config('easyp', {
+      cmd = { 'easyp', 'lsp', '--stdio' },
+      filetypes = { 'proto' },
+      root_markers = { 'protobuf.mod', 'easyp.yaml', '.git' },
+    })
+    vim.lsp.enable('easyp')
+    ```
+  </Tab>
+  <Tab value="Helix">
+    Add `easyp` to `~/.config/helix/languages.toml`:
+
+    ```toml
+    [language-server.easyp]
+    command = "easyp"
+    args = ["lsp", "--stdio"]
+
+    [[language]]
+    name = "protobuf"
+    language-servers = ["easyp"]
+    auto-format = true
+    ```
+  </Tab>
+  <Tab value="Zed">
+    Point the Protobuf language server binary in Zed `settings.json` to `easyp`:
+
+    ```json
+    {
+      "lsp": {
+        "protobuf-language-server": {
+          "binary": {
+            "path": "easyp",
+            "arguments": ["lsp", "--stdio"]
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab value="VS Code">
+    Configure any generic LSP client or Protobuf language-server extension to launch `easyp` with `["lsp", "--stdio"]` (for example, setting the server binary path to `"easyp"` and arguments to `["lsp", "--stdio"]`).
+
+    A dedicated first-party VS Code extension is next on the [Roadmap](/roadmap).
+  </Tab>
+</Tabs>

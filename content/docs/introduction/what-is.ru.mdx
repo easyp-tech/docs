@@ -32,7 +32,7 @@ EasyP — современный инструментарий для Protocol Bu
 EasyP заменяет разрозненные скрипты вокруг `protoc` цельной архитектурой v1 на четырёх опорах:
 
 ### Встроенный pure-Go компилятор (`easyprotoc`)
-EasyP v1 компилирует `.proto`-файлы собственным pure-Go компилятором **`easyprotoc`** (`v0.1.1`) — **установка `protoc` не требуется**, а сторонние обёртки (`protocompile`, `go-protoparser`) больше не нужны:
+EasyP v1 компилирует `.proto`-файлы собственным pure-Go компилятором **`easyprotoc`** (`v0.3.0`) — **установка `protoc` не требуется**, а сторонние обёртки (`protocompile`, `go-protoparser`) больше не нужны:
 - Формирует `FileDescriptorSet`, эквивалентный выводу `protoc` (проверяется на всём корпусе `googleapis` в CI), включая source info, комментарии и пользовательские опции
 - Поставляется со встроенными стандартными типами `google/protobuf/*.proto`
 - Поддерживает **proto2**, **proto3** и **Protobuf Editions 2023**
@@ -59,7 +59,7 @@ EasyP v1 компилирует `.proto`-файлы собственным pure-
 | **Проверка breaking changes** | 69 правил на базе дескрипторов в профилях `FILE`, `PACKAGE`, `WIRE_JSON` и `WIRE` относительно любой ветки, тега или коммита Git. |
 | **Git-нативный менеджер пакетов** | Разрешение версий по MVS, `easyp get`, `mod tidy`/`download`/`update`/`vendor`, локальный `replace` и криптографическая проверка `protobuf.lock`. |
 | **Гибкая генерация кода** | 15 встроенных WASM-плагинов, локальные плагины (`name`, `path`, `command`) и удалённые плагины через EasyP API Service. |
-| **Удобство разработки и агентов** | `easyp validate-config`, вывод `--format json`, автодополнение bash/zsh и stdio-сервер `easyp-mcp`. |
+| **Удобство разработки и агентов** | Языковой сервер `easyp lsp`, `easyp validate-config`, вывод `--format json`, автодополнение bash/zsh и stdio-сервер `easyp-mcp`. |
 
 ## Поддерживаемые источники плагинов
 

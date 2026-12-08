@@ -2,7 +2,7 @@ import type { AppLocale } from './i18n'
 
 /**
  * The public roadmap. Statuses were checked against releases and merged PRs on
- * 2026-12-07: "shipped" means in a published release, "now" means being worked
+ * 2026-12-08: "shipped" means in a published release, "now" means being worked
  * on or merged but not yet released. Order inside "next" is the order of work;
  * there are no dates on purpose.
  */
@@ -53,6 +53,22 @@ const en = {
   shippedTitle: 'Shipped',
   shippedBody: 'Released and available today, newest first.',
   shipped: [
+    {
+      date: '2026-12-08',
+      product: 'cli',
+      version: 'v1.1.0',
+      title: 'easyp 1.1: built-in Language Server (easyp lsp)',
+      body: 'Built-in LSP 3.17 server over stdio with lazy workspace indexing, live easyp.yaml lint and compile diagnostics on unsaved buffers, Go-to-Definition (including embedded Well-Known Types), hover docs, context-aware completion with next field tag numbers, references, qualifier-preserving rename, document and workspace symbols, semantic tokens, lossless comment-preserving formatting, and lint quick fixes.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.1.0',
+    },
+    {
+      date: '2026-12-08',
+      product: 'cli',
+      version: 'v0.3.0',
+      title: 'easyprotoc 0.3: incremental LSP session and lossless formatter',
+      body: 'Incremental LSPSession engine with fault-tolerant AST retention, UTF-16 position mapping, symbol resolution, completion, references, safe rename, semantic tokens, and a lossless comment-preserving .proto formatter.',
+      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.3.0',
+    },
     {
       date: '2026-12-07',
       product: 'service',
@@ -189,10 +205,6 @@ const en = {
         },
       ],
       next: [
-        {
-          title: 'Language server',
-          body: 'Diagnostics, go to definition, hover, formatting; then completion, references, rename.',
-        },
         { title: 'VS Code extension, then JetBrains plugin' },
         { title: 'Only what changed', body: '--changed-since for lint, generate, breaking, build and format.' },
         { title: 'easyp changelog', body: 'API changes between two refs as Markdown, and as a PR comment.' },
@@ -297,6 +309,22 @@ const ru: typeof en = {
   shippedTitle: 'Сделано',
   shippedBody: 'Вышло и доступно уже сейчас, от новых к старым.',
   shipped: [
+    {
+      date: '2026-12-08',
+      product: 'cli',
+      version: 'v1.1.0',
+      title: 'easyp 1.1: встроенный языковой сервер (easyp lsp)',
+      body: 'Встроенный сервер LSP 3.17 поверх stdio: ленивая индексация воркспейса, live-диагностика компилятора и правил easyp.yaml по несохранённым буферам, переход к определению (включая встроенные Well-Known Types), hover с комментариями, контекстное автодополнение со следующим свободным номером тега, поиск ссылок, переименование с сохранением квалификаторов пакетов, символы документа и проекта, semantic tokens, форматирование без потери комментариев и быстрые исправления линтера.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.1.0',
+    },
+    {
+      date: '2026-12-08',
+      product: 'cli',
+      version: 'v0.3.0',
+      title: 'easyprotoc 0.3: инкрементальная LSP-сессия и форматтер без потери комментариев',
+      body: 'Инкрементальный движок LSPSession с сохранением последнего валидного AST при синтаксических ошибках, UTF-16 позициями, разрешением символов, автодополнением, поиском ссылок, безопасным переименованием, semantic tokens и форматтером .proto без потери комментариев.',
+      url: 'https://github.com/easyp-tech/easyprotoc/releases/tag/v0.3.0',
+    },
     {
       date: '2026-12-07',
       product: 'service',
@@ -433,10 +461,6 @@ const ru: typeof en = {
         },
       ],
       next: [
-        {
-          title: 'Языковой сервер',
-          body: 'Диагностики, переход к определению, hover, форматирование; затем completion, references, rename.',
-        },
         { title: 'Расширение VS Code, затем плагин JetBrains' },
         { title: 'Только изменённое', body: '--changed-since для lint, generate, breaking, build и format.' },
         { title: 'easyp changelog', body: 'Изменения API между двумя ревизиями в Markdown и комментарием к PR.' },
