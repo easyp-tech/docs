@@ -12,7 +12,7 @@ include:
   - remote: 'https://easyp.tech/ci/gitlab.yml'
 
 variables:
-  EASYP_VERSION: "v1.1.0"
+  EASYP_VERSION: "v1.1.1"
   EASYP_PROTO_PATH: "proto"
   EASYP_GEN_CHECK_PATH: "gen"
 
@@ -41,11 +41,11 @@ proto:generate:
 
 ## Автономный `.gitlab-ci.yml`
 
-Используйте закреплённый образ EasyP v1, например `ghcr.io/easyp-tech/easyp:v1.1.0` (или собственный образ на его базе с нужными локальными бинарниками `protoc-gen-*`; для удалённых и 15 встроенных WASM-плагинов дополнительные бинарники не требуются). Конфиги и `protobuf.lock` должны быть закоммичены. Здесь показан один модуль с generation-конфигом в корне; в монорепозитории команды модулей запускаются для каждого модуля, а проекты генерации выбираются явно через `--project` или `--all`.
+Используйте закреплённый образ EasyP v1, например `ghcr.io/easyp-tech/easyp:v1.1.1` (или собственный образ на его базе с нужными локальными бинарниками `protoc-gen-*`; для удалённых и 15 встроенных WASM-плагинов дополнительные бинарники не требуются). Конфиги и `protobuf.lock` должны быть закоммичены. Здесь показан один модуль с generation-конфигом в корне; в монорепозитории команды модулей запускаются для каждого модуля, а проекты генерации выбираются явно через `--project` или `--all`.
 
 ~~~yaml
 image:
-  name: ghcr.io/easyp-tech/easyp:v1.1.0
+  name: ghcr.io/easyp-tech/easyp:v1.1.1
   entrypoint: [""]
 
 variables:
@@ -68,4 +68,4 @@ contracts:
 
 Замените `main` и `gen` на baseline и каталог результатов проекта. Флаг `--frozen` проверяет закоммиченный `protobuf.lock` и отклоняет любые локальные директивы `replace` в CI. Последняя проверка обнаруживает новые неотслеживаемые сгенерированные файлы. Не маскируйте ошибку breaking через `|| echo`. Доступ к приватным Git-источникам настраивается средствами runner; секреты не записываются в YAML-конфиги EasyP.
 
-На стандартных Linux-раннерах без предсобранного образа `ghcr.io/easyp-tech/easyp` установите закреплённый релиз в `before_script` с проверкой SHA-256: `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.0`.
+На стандартных Linux-раннерах без предсобранного образа `ghcr.io/easyp-tech/easyp` установите закреплённый релиз в `before_script` с проверкой SHA-256: `curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.1`.

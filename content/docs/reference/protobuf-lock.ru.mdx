@@ -49,11 +49,11 @@ description: "Спецификация файла protobuf.lock, автомат�
       type: "object"
     },
     "modules[].bsr[].git": {
-      description: "Выбранный Git-источник: обязательные module и закреплённая version (SemVer или полный SHA коммита).",
+      description: "Необязательный выбранный Git-источник (обязателен для compatibility_snapshot и exact, опускается для unresolved): module и закреплённая version (SemVer или полный SHA коммита).",
       type: "object"
     },
     "modules[].bsr[].resolution": {
-      description: "Режим сопоставления: compatibility_snapshot (фиксированный Git-снимок без проверки эквивалентности ревизии и дайджеста BSR) или exact_revision.",
+      description: "Режим сопоставления: compatibility_snapshot (фиксированный Git-снимок без проверки эквивалентности ревизии и дайджеста BSR), exact или unresolved (незамапленная BSR-зависимость, пропущенная при разрешении).",
       type: "string"
     }
   }}
