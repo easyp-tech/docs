@@ -8,7 +8,7 @@ An EasyP v1 project lists Git modules in <code>protobuf.mod</code>. A dependency
 | Dependency file | Roots & filters used by EasyP |
 |-----------------|-------------------------------|
 | <code>buf.work.yaml</code> v1 | <code>directories</code> (plus each module's nested <code>buf.yaml</code> excludes and <code>deps</code>) |
-| <code>buf.yaml</code> v2 | <code>modules[].path</code> with <code>modules[].includes</code> and <code>modules[].excludes</code> |
+| <code>buf.yaml</code> v2 | <code>modules[].path</code> with <code>modules[].includes</code> and <code>modules[].excludes</code> (when any module declares <code>name</code>, only named modules are exported) |
 | <code>buf.yaml</code> v1 | Repository root with <code>build.excludes</code> |
 | <code>buf.yaml</code> v1beta1 | <code>build.roots</code> (or repository root if omitted) with <code>build.excludes</code> |
 
@@ -32,12 +32,13 @@ easyp generate
 ## Buf `includes`/`excludes` and BSR compatibility snapshots
 
 - **Source filtering**: Buf v1/v1beta1 <code>build.excludes</code> and v2 <code>modules[].includes</code> / <code>modules[].excludes</code> filter files without changing their protobuf import paths. Excluded files remain unavailable across imports, generation, linting, breaking checks, collision checks, and vendoring.
-- **Known BSR dependencies (`bsr.StaticResolver`)**: EasyP reads Buf v1, v1beta1, and v2 <code>deps</code> and resolves **5 widely used BSR modules** to pinned Git compatibility snapshots without contacting BSR:
+- **Known BSR dependencies (`bsr.StaticResolver`)**: EasyP reads Buf v1, v1beta1, and v2 <code>deps</code>, omits self-dependencies and intra-workspace sibling references matching the repository's own declared Buf module names, and resolves **6 widely used BSR modules** to pinned Git compatibility snapshots without contacting BSR:
   - `buf.build/googleapis/googleapis`
   - `buf.build/grpc-ecosystem/grpc-gateway`
   - `buf.build/mercari/grpc-federation`
   - `buf.build/envoyproxy/protoc-gen-validate`
   - `buf.build/bufbuild/protovalidate`
-- **Lockfile & limits**: Each resolved BSR binding is recorded under <code>modules[].bsr</code> in <code>protobuf.lock</code> with <code>resolution: compatibility_snapshot</code> (replayed verbatim in <code>--frozen</code> mode; BSR revision equivalence and BSR digest are not verified). Unknown BSR modules fail explicitly — EasyP never guesses a Git URL, and direct BSR entries in the consumer's own <code>protobuf.mod</code> are not supported.
+  - `buf.build/temporalio/nexus-annotations`
+- **Lockfile & limits**: Mapped BSR bindings are recorded under <code>modules[].bsr</code> in <code>protobuf.lock</code> with <code>resolution: compatibility_snapshot</code> (replayed verbatim in <code>--frozen</code> mode; BSR revision equivalence and BSR digest are not verified). Unmapped BSR modules emit a warning and are recorded with <code>resolution: unresolved</code> (no <code>git</code> target) rather than failing fetch — EasyP never guesses a Git URL, and direct BSR entries in the consumer's own <code>protobuf.mod</code> are not supported. If a reachable <code>.proto</code> import actually requires a file from an unresolved BSR module, <code>easyp mod tidy</code> fails and lists the skipped BSR modules so you can add the corresponding Git module to <code>protobuf.mod</code>.
 
 After <code>mod tidy</code>, <code>mod vendor</code> copies the locked Git dependency's allowed <code>.proto</code> files into <code>easyp_vendor</code> using the roots and filters extracted from its Buf configuration. See the [package manager guide](/docs/cli/package-manager#dependencies-using-buf-or-older-easyp).

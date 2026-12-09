@@ -85,14 +85,14 @@ easyp mod tidy
 The consuming project still declares a Git source with `require`. The dependency repository may use another configuration format:
 
 - EasyP v1 `protobuf.mod`: reads `roots` and `require`.
-- Buf v2 `buf.yaml`: reads `modules[].path` together with `modules[].includes` and `modules[].excludes`.
+- Buf v2 `buf.yaml`: reads `modules[].path` together with `modules[].includes` and `modules[].excludes` (exporting only named modules when a workspace mixes named modules with unnamed examples/tests).
 - Buf v1 `buf.work.yaml`: reads `directories` and nested `buf.yaml` `build.excludes`; a single-module v1 `buf.yaml` uses `.` and `build.excludes`.
 - Buf v1beta1 `buf.yaml`: reads `build.roots` (defaulting to `.`) and `build.excludes`.
 - Older EasyP: reads `direct` dependencies from the old `protobuf.mod` and local `generate.inputs[].directory.root` plus Git inputs from `easyp.yaml`.
 
 For an old EasyP dependency without a version on one of its Git requirements, `mod tidy` resolves the Git repository's HEAD and pins its commit in the v1 lock. No tag is required. The old EasyP `source@<commit>` form is also read transitively.
 
-When a Buf-configured Git dependency declares `deps` on BSR, EasyP's built-in `bsr.StaticResolver` maps **5 widely used BSR modules** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate`, and `buf.build/bufbuild/protovalidate`) to pinned Git compatibility snapshots recorded under `modules[].bsr` in `protobuf.lock`. Unknown BSR modules fail explicitly (no Git URL is guessed), and direct BSR entries in the consumer's own `protobuf.mod` are not supported.
+When a Buf-configured Git dependency declares `deps` on BSR, EasyP omits self-dependencies matching the repository's own declared Buf module names, and its built-in `bsr.StaticResolver` maps **6 widely used BSR modules** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate`, `buf.build/bufbuild/protovalidate`, and `buf.build/temporalio/nexus-annotations`) to pinned Git compatibility snapshots recorded under `modules[].bsr` in `protobuf.lock`. Unmapped BSR modules emit a warning and are recorded with `resolution: unresolved` (no Git URL is guessed); if a reachable import actually requires one, add the corresponding Git module to `protobuf.mod`. Direct BSR entries in the consumer's own `protobuf.mod` are not supported.
 
 Updated `protobuf.mod` (note that native v2+ modules require a `/v2` major-version suffix on their module path):
 

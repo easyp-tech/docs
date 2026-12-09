@@ -36,7 +36,7 @@ require (
 )
 ```
 
-Внешние Git-репозитории с конфигом Buf v1, v1beta1 или v2 (`buf.yaml` / `buf.work.yaml`, включая фильтры `includes`/`excludes` и 5 популярных BSR-модулей через `bsr.StaticResolver`) подключаются напрямую без переписывания исходного репозитория. См. [Git-зависимости с конфигом Buf](/ru/docs/cli/package-manager/easyp-vs-buf).
+Внешние Git-репозитории с конфигом Buf v1, v1beta1 или v2 (`buf.yaml` / `buf.work.yaml`, включая фильтры `includes`/`excludes`, фильтрацию самоссылок, отбор именованных модулей v2 и 6 популярных BSR-модулей через `bsr.StaticResolver` с записью незамапленных как `unresolved`) подключаются напрямую без переписывания исходного репозитория. См. [Git-зависимости с конфигом Buf](/ru/docs/cli/package-manager/easyp-vs-buf).
 
 2. **Создайте `easyp.yaml`** для политик линтинга и совместимости:
 

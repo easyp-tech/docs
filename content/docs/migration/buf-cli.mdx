@@ -36,7 +36,7 @@ require (
 )
 ```
 
-Upstream Git repositories that still use Buf v1, v1beta1, or v2 (`buf.yaml` / `buf.work.yaml`, including `includes`/`excludes` filters and 5 commonly used BSR modules via `bsr.StaticResolver`) can be consumed directly without rewriting them. See [Buf-configured Git dependencies](/docs/cli/package-manager/easyp-vs-buf).
+Upstream Git repositories that still use Buf v1, v1beta1, or v2 (`buf.yaml` / `buf.work.yaml`, including `includes`/`excludes` filters, self-dep filtering, named v2 module selection, and 6 commonly used BSR modules via `bsr.StaticResolver`, with unmapped BSR deps recorded as `unresolved`) can be consumed directly without rewriting them. See [Buf-configured Git dependencies](/docs/cli/package-manager/easyp-vs-buf).
 
 2. **Create `easyp.yaml`** for lint and breaking policies:
 

@@ -85,14 +85,14 @@ easyp mod tidy
 Проект-потребитель по-прежнему объявляет Git-источник через `require`. Репозиторий зависимости может использовать другой формат:
 
 - EasyP v1 `protobuf.mod`: читаются `roots` и `require`.
-- Buf v2 `buf.yaml`: читаются `modules[].path`, а также фильтры `modules[].includes` и `modules[].excludes`.
+- Buf v2 `buf.yaml`: читаются `modules[].path`, а также фильтры `modules[].includes` и `modules[].excludes` (если воркспейс смешивает именованные модули и безымянные примеры/тесты, экспортируются только именованные).
 - Buf v1 `buf.work.yaml`: читаются `directories` и `build.excludes` вложенных `buf.yaml`; одиночный модуль с `buf.yaml` v1 использует `.` и `build.excludes`.
 - Buf v1beta1 `buf.yaml`: читаются `build.roots` (по умолчанию `.`) и `build.excludes`.
 - Старый EasyP: из прежнего `protobuf.mod` читаются зависимости `direct`, а из `easyp.yaml` — локальные `generate.inputs[].directory.root` и Git-входы.
 
 Если в старой зависимости EasyP у Git-зависимости не указана версия, `mod tidy` разрешает HEAD Git-репозитория и фиксирует его коммит в v1 lock. Тег не нужен. Старый формат EasyP `source@<commit>` также читается транзитивно.
 
-Если Git-зависимость на Buf объявляет `deps` из BSR, встроенный `bsr.StaticResolver` сопоставляет **5 популярных BSR-модулей** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate` и `buf.build/bufbuild/protovalidate`) с зафиксированными Git-снимками и сохраняет привязку в `modules[].bsr` файла `protobuf.lock`. Неизвестные BSR-модули вызывают явную ошибку (Git URL не угадывается), а прямые BSR-зависимости в `protobuf.mod` потребителя не поддерживаются.
+Если Git-зависимость на Buf объявляет `deps` из BSR, EasyP отфильтровывает самоссылки на собственные имена модулей этого репозитория, а встроенный `bsr.StaticResolver` сопоставляет **6 популярных BSR-модулей** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate`, `buf.build/bufbuild/protovalidate` и `buf.build/temporalio/nexus-annotations`) с зафиксированными Git-снимками в `modules[].bsr` файла `protobuf.lock`. Незамапленные BSR-модули выводят предупреждение и записываются с `resolution: unresolved` (Git URL не угадывается); если достижимый импорт действительно требует такой модуль, добавьте соответствующий Git-модуль в `protobuf.mod`. Прямые BSR-зависимости в `protobuf.mod` потребителя не поддерживаются.
 
 Обновлённый `protobuf.mod` (нативные модули v2+ требуют суффикс мажорной версии `/v2` в пути модуля):
 

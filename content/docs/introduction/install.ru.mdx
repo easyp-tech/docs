@@ -31,7 +31,7 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, 
     В CI/CD закрепите точную версию и каталог установки:
 
     ```bash
-    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.0
+    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.1
     ```
 
     Для работы готовых бинарников не требуются ни Go, ни `protoc`.
@@ -44,7 +44,7 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, 
       ghcr.io/easyp-tech/easyp:latest --version
     ```
 
-    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.1.0`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, скрипт установки или архив.
+    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.1.1`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, скрипт установки или архив.
   </Tab>
   <Tab value="Бинарный архив">
     Каждый архив релиза содержит `easyp` и `easyp-mcp`. Скачайте архив для своей ОС и архитектуры из [последнего релиза](https://github.com/easyp-tech/easyp/releases/latest) и проверьте его по контрольным суммам релиза. Для Linux amd64:

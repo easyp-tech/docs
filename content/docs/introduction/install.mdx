@@ -31,7 +31,7 @@ EasyP v1 is the current stable release. Every channel below installs v1; project
     In CI/CD, pin an exact version and destination directory:
 
     ```bash
-    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.0
+    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.1.1
     ```
 
     No Go toolchain or `protoc` installation is required.
@@ -44,7 +44,7 @@ EasyP v1 is the current stable release. Every channel below installs v1; project
       ghcr.io/easyp-tech/easyp:latest --version
     ```
 
-    Replace `--version` with the EasyP command you need, and pin an exact release tag (for example `ghcr.io/easyp-tech/easyp:v1.1.0`) in CI. This image contains the CLI; use Homebrew, the install script, or a release archive for the `easyp-mcp` stdio server.
+    Replace `--version` with the EasyP command you need, and pin an exact release tag (for example `ghcr.io/easyp-tech/easyp:v1.1.1`) in CI. This image contains the CLI; use Homebrew, the install script, or a release archive for the `easyp-mcp` stdio server.
   </Tab>
   <Tab value="Binary Download">
     Every release archive contains both `easyp` and `easyp-mcp`. Download the archive for your OS and architecture from the [latest release](https://github.com/easyp-tech/easyp/releases/latest) and verify it with the release checksums. For Linux amd64:

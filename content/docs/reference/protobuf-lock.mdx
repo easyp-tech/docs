@@ -49,11 +49,11 @@ description: "Specification for protobuf.lock, the generated lockfile securing r
       type: "object"
     },
     "modules[].bsr[].git": {
-      description: "Resolved Git target: required module identity and pinned version (SemVer or full commit SHA).",
+      description: "Optional resolved Git target (required for compatibility_snapshot and exact, omitted for unresolved): module identity and pinned version (SemVer or full commit SHA).",
       type: "object"
     },
     "modules[].bsr[].resolution": {
-      description: "Mapping strategy: compatibility_snapshot (fixed Git snapshot; BSR revision equivalence and digest are not verified) or exact_revision.",
+      description: "Mapping strategy: compatibility_snapshot (fixed Git snapshot; BSR revision equivalence and digest are not verified), exact, or unresolved (unmapped BSR dependency skipped during resolution).",
       type: "string"
     }
   }}
