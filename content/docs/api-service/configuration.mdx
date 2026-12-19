@@ -135,7 +135,7 @@ Audit rows are written only with an Enterprise licence.
 | YAML key | Environment | Type | Default | Description |
 |---|---|---|---|---|
 | `auth.write_tokens` | `AUTH_WRITE_TOKENS` | list of `{name, sha256}` | — | Tokens allowed to call `CreatePlugin`, `UpdatePlugin`, `DeletePlugin`. Only sha256 digests are stored. Environment form: `name=<64 hex>,name=<64 hex>`. **Empty denies all writes.** |
-| `auth.require_authentication` | `AUTH_REQUIRE_AUTHENTICATION` | bool | `false` | Require a token on every RPC (not Health) and on MCP. The easyp CLI cannot send a token, so it stops working against a service with this on. |
+| `auth.require_authentication` | `AUTH_REQUIRE_AUTHENTICATION` | bool | `false` | Require a token on every RPC (not Health) and on MCP. Set `EASYP_TOKEN` in the `easyp` CLI (sent over TLS or loopback; refused on plaintext non-loopback `http://`), or use `sdk.WithToken` in the Go SDK. |
 
 ## telemetry
 

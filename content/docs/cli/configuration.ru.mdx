@@ -41,7 +41,7 @@ easyp mod --frozen download
 easyp mod vendor --frozen
 ~~~
 
-Флаг принимается глобально перед командой; локально у <code>generate</code>, <code>lint</code>, <code>breaking</code>, <code>ls-files</code>, <code>get</code>, <code>init</code> и <code>migrate</code>; у родительской команды <code>mod</code> и каждой из четырёх её подкоманд. Значение true на любом уровне включает режим. Дочерний <code>--frozen=false</code> не отменяет true у родителя.
+Флаг принимается глобально перед командой; локально у <code>build</code>, <code>generate</code>, <code>lint</code>, <code>breaking</code>, <code>ls-files</code>, <code>get</code>, <code>init</code> и <code>migrate</code>; у родительской команды <code>mod</code> и каждой из четырёх её подкоманд. Значение true на любом уровне включает режим. Дочерний <code>--frozen=false</code> не отменяет true у родителя.
 
 Frozen отклоняет все корневые <code>replace</code>, даже неиспользуемые, до обращения к путям замен или скачивания зависимостей. Проверяются прямые и транзитивные требования относительно lock и содержимое кеша. Режим не разрешает версии заново, не ищет HEAD/теги зависимостей и не записывает манифест или lock. Отсутствующий или устаревший lock вызывает ошибку. Точные коммиты из lock могут загружаться в кеш: frozen не означает автономную работу без сети.
 
@@ -51,9 +51,11 @@ Frozen отклоняет все корневые <code>replace</code>, даже
 
 | Команда (алиас) | Основные флаги |
 |-----------------|----------------|
+| <code>build</code> | <code>--dir</code>, <code>--output</code> (<code>-o</code>), <code>--output-format</code> (<code>binpb</code>/<code>json</code>/<code>txtpb</code>), <code>--compression</code> (<code>none</code>/<code>gzip</code>), <code>--exclude-imports</code>, <code>--exclude-source-info</code>, <code>--path</code> (<code>-p</code>, повторяемый), <code>--package</code> (повторяемый), <code>--frozen</code> |
 | <code>lint</code> (<code>l</code>) | <code>--config</code>, <code>--path</code> (<code>-p</code>), <code>--root</code> (<code>-r</code>), <code>--frozen</code> |
 | <code>breaking</code> | <code>--config</code>, <code>--path</code> (<code>-p</code>), <code>--root</code> (<code>-r</code>), <code>--against</code> (по умолчанию <code>master</code>), <code>--frozen</code> |
 | <code>generate</code> (<code>g</code>) | <code>--config</code>, <code>--project</code> (повторяемый), <code>--all</code>, <code>--workspace</code>, <code>--descriptor_set_out</code>, <code>--descriptor_set_out_dir</code>, <code>--include_imports</code>, <code>--frozen</code> |
+| <code>lsp</code> | <code>--stdio</code> (по умолчанию <code>true</code>), <code>--config</code> |
 | <code>mod</code> (<code>m</code>) <code>download/tidy/vendor/update</code> | <code>--frozen</code> (отклоняется в <code>tidy</code> и <code>update</code>) |
 | <code>get</code> | <code>--import-root</code> (повторяемый), <code>--frozen</code> (отклоняется) |
 | <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--root</code> (<code>-r</code>, повторяемый), <code>--frozen</code> (отклоняется); определяет базовую ветку Git для <code>breaking.baseline</code> и отклоняет legacy v0 <code>easyp.yaml</code> |
@@ -65,7 +67,7 @@ Frozen отклоняет все корневые <code>replace</code>, даже
 
 Глобальные флаги (указываются перед командой): <code>--frozen</code>, <code>--debug</code> (<code>-d</code>) и <code>--format</code> (<code>-f</code>, <code>text</code> или <code>json</code>).
 
-`--config` — это **локальный флаг конкретной команды**, указываемый после её имени (глобального флага конфигурации и переменной среды для пути к конфигу нет). В `lint` и `breaking` он выбирает файл политик (`*.easyp.yaml`), в `generate` — файл генерации (`*.easyp.gen.yaml`), в `validate-config` — отдельный файл или каталог. Передача файла другого распознанного типа вызывает ошибку вместо разбора в неверном формате.
+`--config` — это **локальный флаг конкретной команды**, указываемый после её имени (глобального флага конфигурации и переменной среды для пути к конфигу нет). В `lint`, `breaking` и `lsp` он выбирает файл политик (`*.easyp.yaml`), в `generate` — файл генерации (`*.easyp.gen.yaml`), в `validate-config` — отдельный файл или каталог. Передача файла другого распознанного типа вызывает ошибку вместо разбора в неверном формате.
 
 ### Переменные окружения
 
@@ -75,6 +77,8 @@ Frozen отклоняет все корневые <code>replace</code>, даже
 | <code>EASYP_FORMAT</code> | Значение по умолчанию для <code>--format</code> (<code>-f</code>: <code>text</code> или <code>json</code>) |
 | <code>EASYP_PROXY</code> | Хост (или <code>host:port</code>) прокси для загрузки Git-зависимостей (не задаётся в файлах проекта) |
 | <code>EASYP_GIT_TIMEOUT</code> | Лимит Go-длительности на одну Git-операцию и ожидание блокировки кеша (по умолчанию <code>5m</code>) |
+| <code>EASYP_REMOTE_TIMEOUT</code> | Лимит Go-длительности на один gRPC-запрос к удалённому плагину (по умолчанию <code>120s</code> для <code>GenerateCode</code>, <code>30s</code> для поиска версий <code>Plugins</code>) |
+| <code>EASYP_TOKEN</code> | Bearer-токен, отправляемый в gRPC-метаданных <code>authorization: Bearer &lt;token&gt;</code> в вызовах <code>Plugins</code> и <code>GenerateCode</code> удалённого реестра по TLS или на loopback (отклоняется для нешифрованного не-loopback <code>http://</code>) |
 | <code>EASYP_INIT_DIR</code> | Каталог по умолчанию для <code>easyp init --dir</code> |
 | <code>EASYPPATH</code> | Родительский каталог локального кеша модулей (по умолчанию <code>$HOME/.easyp</code>) |
 

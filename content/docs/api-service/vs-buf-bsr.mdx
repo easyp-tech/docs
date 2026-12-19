@@ -66,10 +66,12 @@ and accept that plugins are not sandboxed.
   per-resource roles, bot users, SSO and SCIM on private instances
   [⁷](#sources). EasyP has static tokens, and any write token can change any
   plugin.
-- **Client authentication works end to end.** `buf registry login` or
-  `BUF_TOKEN` authenticates `buf generate` [¹²](#sources). The easyp CLI cannot
-  send a token or a client certificate, so a private EasyP service must rely on
-  network-level access control.
+- **Richer client authentication and mTLS options.** `buf registry login` or
+  `BUF_TOKEN` authenticates `buf generate` against per-user accounts and roles
+  [¹²](#sources). The easyp CLI supports static bearer tokens via `EASYP_TOKEN`
+  (over TLS or loopback; blocked on plaintext non-loopback `http://`), but
+  still cannot present a client certificate (mTLS), so mTLS listeners require a
+  terminating proxy or the Go SDK.
 - **Catalogue maintenance.** bufbuild/plugins is updated continuously (commits
   on 22 September 2026 at the time of writing) [³](#sources) and every published
   version is ready to use. EasyP's catalogue is a set of recipes: each deployment

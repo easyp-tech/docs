@@ -58,10 +58,9 @@ registry as a set of people who all trust each other.
 Anonymous `GenerateCode` is less dangerous — the caller chooses the input, not
 the code — but a registered plugin with a parsing bug is still attack surface
 reachable by anyone who can reach the port. Set
-`auth.require_authentication: true` or restrict the network if that matters,
-noting that through `easyp v1.2.0` the CLI does not yet send bearer tokens
-(`EASYP_TOKEN` support over TLS or loopback is planned for the next CLI release;
-see [Client usage](/docs/api-service/client-usage)).
+`auth.require_authentication: true` (clients authenticate via `EASYP_TOKEN`
+over TLS or loopback; mTLS is still unsupported in the CLI) or restrict the
+network if that matters (see [Client usage](/docs/api-service/client-usage)).
 
 ## What to register
 

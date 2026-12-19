@@ -41,7 +41,7 @@ easyp mod --frozen download
 easyp mod vendor --frozen
 ~~~
 
-The flag is accepted globally before the command; locally on <code>generate</code>, <code>lint</code>, <code>breaking</code>, <code>ls-files</code>, <code>get</code>, <code>init</code>, and <code>migrate</code>; and on <code>mod</code> or any of its four subcommands. A true value at any parent or command level enables it. A child <code>--frozen=false</code> cannot cancel a parent's true value.
+The flag is accepted globally before the command; locally on <code>build</code>, <code>generate</code>, <code>lint</code>, <code>breaking</code>, <code>ls-files</code>, <code>get</code>, <code>init</code>, and <code>migrate</code>; and on <code>mod</code> or any of its four subcommands. A true value at any parent or command level enables it. A child <code>--frozen=false</code> cannot cancel a parent's true value.
 
 Frozen rejects every root <code>replace</code>, even unused entries, before accessing replacement paths or fetching dependencies. It checks direct and transitive requirements against the lock and verifies cached content. It never resolves versions, looks up dependency HEAD/tags, or writes either manifest or lock. Missing or stale locks cause an error. Exact locked commits may still be fetched into the cache: frozen is not offline.
 
@@ -51,9 +51,11 @@ Frozen rejects every root <code>replace</code>, even unused entries, before acce
 
 | Command (alias) | Relevant flags |
 |-----------------|----------------|
+| <code>build</code> | <code>--dir</code>, <code>--output</code> (<code>-o</code>), <code>--output-format</code> (<code>binpb</code>/<code>json</code>/<code>txtpb</code>), <code>--compression</code> (<code>none</code>/<code>gzip</code>), <code>--exclude-imports</code>, <code>--exclude-source-info</code>, <code>--path</code> (<code>-p</code>, repeatable), <code>--package</code> (repeatable), <code>--frozen</code> |
 | <code>lint</code> (<code>l</code>) | <code>--config</code>, <code>--path</code> (<code>-p</code>), <code>--root</code> (<code>-r</code>), <code>--frozen</code> |
 | <code>breaking</code> | <code>--config</code>, <code>--path</code> (<code>-p</code>), <code>--root</code> (<code>-r</code>), <code>--against</code> (default <code>master</code>), <code>--frozen</code> |
 | <code>generate</code> (<code>g</code>) | <code>--config</code>, <code>--project</code> (repeatable), <code>--all</code>, <code>--workspace</code>, <code>--descriptor_set_out</code>, <code>--descriptor_set_out_dir</code>, <code>--include_imports</code>, <code>--frozen</code> |
+| <code>lsp</code> | <code>--stdio</code> (default <code>true</code>), <code>--config</code> |
 | <code>mod</code> (<code>m</code>) <code>download/tidy/vendor/update</code> | <code>--frozen</code> (refused by <code>tidy</code> and <code>update</code>) |
 | <code>get</code> | <code>--import-root</code> (repeatable), <code>--frozen</code> (refused) |
 | <code>init</code> (<code>i</code>) | <code>--dir</code> (<code>-d</code>, env <code>EASYP_INIT_DIR</code>), <code>--module</code>, <code>--root</code> (<code>-r</code>, repeatable), <code>--frozen</code> (refused); detects default Git branch for <code>breaking.baseline</code> and rejects legacy v0 <code>easyp.yaml</code> |
@@ -65,7 +67,7 @@ Frozen rejects every root <code>replace</code>, even unused entries, before acce
 
 The global flags (placed before the command) are <code>--frozen</code>, <code>--debug</code> (<code>-d</code>), and <code>--format</code> (<code>-f</code>, <code>text</code> or <code>json</code>).
 
-`--config` is a **command-local flag** placed after the command name (there is no global config flag or config-path env var). `lint` and `breaking` select a policy file (`*.easyp.yaml`), `generate` selects a generation file (`*.easyp.gen.yaml`), and `validate-config` selects a single file or directory. Passing a recognized file of the wrong kind fails instead of parsing it in the wrong format.
+`--config` is a **command-local flag** placed after the command name (there is no global config flag or config-path env var). `lint`, `breaking`, and `lsp` select a policy file (`*.easyp.yaml`), `generate` selects a generation file (`*.easyp.gen.yaml`), and `validate-config` selects a single file or directory. Passing a recognized file of the wrong kind fails instead of parsing it in the wrong format.
 
 ### Environment variables
 
@@ -75,6 +77,8 @@ The global flags (placed before the command) are <code>--frozen</code>, <code>--
 | <code>EASYP_FORMAT</code> | Default value for <code>--format</code> (<code>-f</code>: <code>text</code> or <code>json</code>) |
 | <code>EASYP_PROXY</code> | Hostname (or <code>host:port</code>) for proxying Git dependency fetches (not a project-file setting) |
 | <code>EASYP_GIT_TIMEOUT</code> | Per-operation Go duration limit for Git commands and cache-lock acquisition (default <code>5m</code>) |
+| <code>EASYP_REMOTE_TIMEOUT</code> | Per-request Go duration limit for remote plugin gRPC calls (default <code>120s</code> for <code>GenerateCode</code>, <code>30s</code> for <code>Plugins</code> version lookup) |
+| <code>EASYP_TOKEN</code> | Bearer token sent as gRPC <code>authorization: Bearer &lt;token&gt;</code> metadata on remote plugin <code>Plugins</code> and <code>GenerateCode</code> calls over TLS or loopback (refused on plaintext non-loopback <code>http://</code>) |
 | <code>EASYP_INIT_DIR</code> | Default directory for <code>easyp init --dir</code> |
 | <code>EASYPPATH</code> | Parent directory for the local module cache (default <code>$HOME/.easyp</code>) |
 

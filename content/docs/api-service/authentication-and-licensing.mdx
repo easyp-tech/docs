@@ -57,11 +57,14 @@ Failures are counted in `easyp_auth_failures_total{reason}` with
 `UNAUTHENTICATED`.
 
 <Callout type="warn">
-The easyp CLI does not send a token and cannot present a client certificate.
-A service with `auth.require_authentication: true`, or a listener that requires
-mutual TLS, cannot be used from `easyp generate` directly. Put it behind a proxy
-that terminates mTLS for trusted networks, or use the Go SDK, which supports
-both (`sdk.WithToken`, `sdk.WithTransportCredentials`).
+The easyp CLI supports static bearer authentication via `EASYP_TOKEN`
+(`authorization: Bearer <token>` on `Plugins` and `GenerateCode` over TLS or
+loopback; refused on plaintext non-loopback `http://`), so it works directly
+against a service with `auth.require_authentication: true`. However, the CLI
+still cannot present a client certificate (mTLS). For a listener that requires
+mutual TLS, put it behind a proxy that terminates mTLS for trusted networks, or
+use the Go SDK, which supports both (`sdk.WithToken`,
+`sdk.WithTransportCredentials`).
 </Callout>
 
 ### What there is not

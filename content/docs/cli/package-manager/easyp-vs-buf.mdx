@@ -14,7 +14,7 @@ An EasyP v1 project lists Git modules in <code>protobuf.mod</code>. A dependency
 
 When a dependency has no EasyP or Buf configuration, EasyP checks dependency-internal imports for unambiguous roots, honors explicit <code>easyp get --import-root</code> hints, or defaults to its repository root (recording verified fallback roots in <code>protobuf.lock</code>). If it has an older EasyP <code>protobuf.mod</code> or <code>easyp.yaml</code>, EasyP also reads its transitive requirements and declared roots.
 
-When adapting an older <code>easyp.yaml</code>, both <code>deps</code> and generation Git inputs contribute requirements. Exact source/version duplicates are removed; different minimums remain visible to MVS, and malformed deps fail explicitly. A matching native <code>protobuf.mod</code> takes precedence. Only metadata is read; dependency plugins are never executed.
+When adapting an older <code>easyp.yaml</code>, both <code>deps</code> and generation Git inputs contribute requirements (accepting numeric tags such as <code>0.0.326</code> canonicalized to <code>v0.0.326</code> and legacy pseudo-version full-commit pins), while unused legacy <code>version</code> and <code>name</code> keys are ignored and an omitted <code>directory.root</code> is not treated as declared root metadata. Exact source/version duplicates are removed; different minimums remain visible to MVS, and malformed deps fail explicitly. A matching native <code>protobuf.mod</code> takes precedence. Only metadata is read; dependency plugins are never executed.
 
 ~~~text
 # Consumer protobuf.mod

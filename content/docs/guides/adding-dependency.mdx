@@ -94,7 +94,7 @@ For an old EasyP dependency without a version on one of its Git requirements, `m
 
 When a Buf-configured Git dependency declares `deps` on BSR, EasyP omits self-dependencies matching the repository's own declared Buf module names, and its built-in `bsr.StaticResolver` maps **6 widely used BSR modules** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate`, `buf.build/bufbuild/protovalidate`, and `buf.build/temporalio/nexus-annotations`) to pinned Git compatibility snapshots recorded under `modules[].bsr` in `protobuf.lock`. Unmapped BSR modules emit a warning and are recorded with `resolution: unresolved` (no Git URL is guessed); if a reachable import actually requires one, add the corresponding Git module to `protobuf.mod`. Direct BSR entries in the consumer's own `protobuf.mod` are not supported.
 
-Updated `protobuf.mod` (note that native v2+ modules require a `/v2` major-version suffix on their module path):
+Updated `protobuf.mod` (unsuffixed module paths accept any semantic major including v2+; a `/v2` suffix is optional for parallel major lines and must match major 2 when declared by the module):
 
 ```protobuf
 // proto/user/protobuf.mod

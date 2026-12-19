@@ -254,8 +254,8 @@ COMMIT;
 По умолчанию чтения анонимны, поэтому всё здесь — мутирующие вызовы:
 CreatePlugin, UpdatePlugin, DeletePlugin. С включённым
 `auth.require_authentication: true` (`AUTH_REQUIRE_AUTHENTICATION=true`, в Helm
-задаётся через `extraEnv`) считаются и чтения — и каждый пользователь
-easyp CLI даёт отказ, потому что CLI не отправляет токен. Метка `reason` отличает
+задаётся через `extraEnv`) считаются и чтения — включая любые запуски
+`easyp` CLI без заданного `EASYP_TOKEN`. Метка `reason` отличает
 `no_credentials` (ничего не прислали) от `unknown_token` (токен не совпал ни с
 одним дайджестом).
 
