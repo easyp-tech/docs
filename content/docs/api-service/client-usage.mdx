@@ -56,15 +56,22 @@ local plugins.
 - It parses and resolves `.proto` files locally, including dependencies from
   `protobuf.mod` / `protobuf.lock` (or `deps` in EasyP v0.17). Only the
   resulting `CodeGeneratorRequest` is sent.
-- One gRPC call per plugin, each on a new connection, with a fixed **30-second**
-  deadline. The service's own limit is 120 s; a plugin that needs longer than 30 s
-  fails on the client side with `DeadlineExceeded` while the server may still be
-  running it.
+- One gRPC call per plugin, each on a new connection, with a **30-second**
+  default deadline in `easyp v1.2.0`. Override it with the `EASYP_REMOTE_TIMEOUT`
+  environment variable using any positive Go duration (for example,
+  `EASYP_REMOTE_TIMEOUT=120s` or `2m`) to match the service's default 120 s
+  `worker_pool.generation_timeout`; without an override, a plugin that needs
+  longer than 30 s fails on the client side with `DeadlineExceeded` while the
+  server may still be running it. (Raising the default `GenerateCode` deadline
+  to 120 s is planned for the next CLI release.)
 - TLS uses the system trust store. There is no option for a private CA: install
   it into the system store of the machine running `easyp`.
-- **No token and no client certificate.** The CLI cannot talk to a service with
-  `auth.require_authentication: true` or a listener that requires mutual TLS.
-  Anonymous reads over TLS are the supported setup.
+- **No client certificate (mTLS), and no bearer token in `easyp v1.2.0`.**
+  Through `easyp v1.2.0`, the CLI cannot authenticate to a service with
+  `auth.require_authentication: true` or a listener that requires mutual TLS —
+  anonymous reads over TLS are the supported setup. (Bearer token forwarding
+  via `EASYP_TOKEN` over TLS or loopback is planned for the next CLI release;
+  for authenticated or mTLS calls today, use the Go SDK.)
 - The protocol is EasyP's `easyp.generator.v1.GeneratorAPI`. A `remote:` value
   pointing at `buf.build` does not reach Buf's remote plugins — Buf's registry
   does not implement this API.
