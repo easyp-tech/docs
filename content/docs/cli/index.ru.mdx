@@ -1,6 +1,6 @@
 ---
 title: "CLI"
-description: "CLI EasyP v1: lint, breaking, generate, mod, get, lsp, migrate, validate-config и другие команды."
+description: "CLI EasyP v1: lint, breaking, generate, build, mod, get, lsp, migrate, validate-config и другие команды."
 ---
 
 CLI EasyP — локальный инструментарий для работы с Protocol Buffers на базе встроенного pure-Go компилятора `easyprotoc` (без установки `protoc`). Он включает встроенный языковой сервер `easyp lsp` для редакторов, а архивы релизов, Homebrew и сборка через Go также поставляют stdio MCP-сервер `easyp-mcp` для ИИ-клиентов.
@@ -10,6 +10,7 @@ CLI EasyP — локальный инструментарий для работ�
 | `easyp lint` | `l` | Проверка правил API-дизайна (44 встроенных правила) |
 | `easyp breaking` | — | Обнаружение breaking changes относительно Git-базы (69 правил в 4 профилях) |
 | `easyp generate` | `g` | Запуск встроенных WASM-, локальных (`name`/`path`/`command`) и удалённых плагинов, экспорт дескрипторов |
+| `easyp build` | — | Компиляция `.proto`-файлов и опциональный экспорт детерминированного `FileDescriptorSet` (`binpb`/`json`/`txtpb`, опциональный `gzip`) |
 | `easyp mod` | `m` | Управление Git-зависимостями (`download`, `tidy`, `update`, `vendor`) |
 | `easyp get` | — | Добавление прямой Git-зависимости (`<модуль>[@версия\|@тег\|@коммит]`) и разрешение транзитивного графа |
 | `easyp lsp` | — | Запуск встроенного языкового сервера Protocol Buffers (LSP 3.17) поверх stdio |
@@ -26,6 +27,7 @@ CLI EasyP — локальный инструментарий для работ�
 - [Линтер](/ru/docs/cli/linter)
 - [Breaking changes](/ru/docs/cli/breaking-changes)
 - [Генератор](/ru/docs/cli/generator)
+- [Сборка (build)](/ru/docs/cli/build)
 - [Менеджер пакетов](/ru/docs/cli/package-manager)
 - [Языковой сервер (LSP)](/ru/docs/cli/lsp)
 - [Автодополнение](/ru/docs/cli/auto-completion)

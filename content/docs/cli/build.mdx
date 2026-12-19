@@ -1,0 +1,90 @@
+---
+title: "Build"
+description: "Compile protobuf modules or plain directories with easyprotoc and export deterministic FileDescriptorSets without running plugins."
+---
+
+`easyp build` (available since `easyp v1.2.0`) compiles a protobuf module or plain directory using EasyP's built-in pure-Go `easyprotoc` compiler, verifies imports and source collisions, and optionally exports a deterministic `FileDescriptorSet` — without requiring `easyp.gen.yaml` or invoking generation plugins.
+
+## Command and flags
+
+```bash
+easyp build [command options]
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--dir <path>` | nearest ancestor `protobuf.mod` or current directory | Module or source directory to build. |
+| `--output <path>`, `-o <path>` | — | Write the compiled `FileDescriptorSet` to `<path>`, or `-` for `stdout`. Omit for a compile-only validation check that writes nothing. |
+| `--output-format <format>` | inferred from `--output`, or `binpb` | Output serialization format: `binpb`, `json`, or `txtpb`. Requires `--output`. |
+| `--compression <mode>` | inferred from `--output`, or `none` | Output compression: `none` or `gzip`. Requires `--output`. |
+| `--exclude-imports` | `false` | Exclude transitive dependency and well-known imports from the output descriptor set. |
+| `--exclude-source-info` | `false` | Exclude `SourceCodeInfo` (comments and source locations) from the output descriptor set. |
+| `--path <path>`, `-p <path>` | all module sources | Limit build targets to a module-relative file or directory path (repeatable). Unmatched selectors fail. |
+| `--package <name>` | all packages | Limit build targets to an exact protobuf package name (repeatable; intersected with `--path` when both are given). Unmatched selectors fail. |
+| `--frozen` | `false` | Require existing `protobuf.mod` and `protobuf.lock` without resolving dependencies or updating files (also accepted as `easyp --frozen build`; explicit, never inferred from CI). |
+
+<Callout type="info">
+`easyp build` accepts flags only and rejects positional arguments. Use `--dir` to select a module directory and `--path` or `--package` to narrow build targets. Passing `--output-format` or `--compression` without `--output` fails with an error.
+</Callout>
+
+## Output formats and compression
+
+When `--output` points to a file path, `easyp build` infers compression and format from the filename (case-insensitive) unless overridden explicitly:
+
+| Suffix | Inferred format | Inferred compression |
+|--------|-----------------|----------------------|
+| `.json` | `json` (compact single-line protojson with trailing newline) | `none` |
+| `.json.gz` | `json` | `gzip` |
+| `.txtpb`, `.textproto` | `txtpb` (multiline indented textproto) | `none` |
+| `.txtpb.gz`, `.textproto.gz` | `txtpb` | `gzip` |
+| `.pb`, `.binpb`, `.protoset`, or other | `binpb` (binary `FileDescriptorSet`) | `none` |
+| `.pb.gz`, `.binpb.gz`, `.gz` | `binpb` | `gzip` |
+| `-` (`stdout`) | `binpb` | `none` |
+
+- **Deterministic artifacts:** target files are sorted before compilation, `binpb` and `json` outputs are canonical, and `gzip` streams use fixed header metadata (`ModTime` zeroed, `OS=255`) so identical inputs produce byte-identical archives across runs and hosts.
+- **Atomic file writes:** parent directories are created automatically, regular output files are replaced atomically while preserving existing permissions, and non-regular output targets or dangling parent symlinks are rejected before compilation writes anything.
+- **Clean `stdout`:** when `-o -` is used, only the serialized descriptor bytes are written to `stdout`, making it safe to pipe directly into `jq`, `grpcurl`, or downstream tooling.
+
+## Module resolution and frozen mode
+
+- Without `--dir`, `easyp build` walks up to the workspace boundary for the nearest `protobuf.mod`. If none exists, it compiles the current directory as a plain source root (`.`). Legacy EasyP v0 `easyp.yaml` configurations are rejected.
+- Declared `protobuf.mod` requirements, local `replace` directives, and embedded `google/protobuf/*.proto` Well-Known Types are resolved automatically. Import path collisions across own roots and dependencies fail the build.
+- With `--frozen`, the module must have both `protobuf.mod` and `protobuf.lock`. Locked commits are fetched and hash-verified without consulting remote tags or rewriting manifest/lock files.
+
+## Examples
+
+```bash
+# Compile-only check (verifies syntax, types, and imports without writing files)
+easyp build
+easyp build --frozen
+
+# Export a self-contained binary FileDescriptorSet (imports and comments included)
+easyp build -o dist/api.pb
+
+# Export reproducible gzip-compressed binary or JSON descriptors
+easyp build -o dist/api.pb.gz
+easyp build -o dist/api.json.gz
+
+# Stream compact JSON descriptors for one package without imports or source info
+easyp build \
+  --path proto/orders \
+  --package orders.v1 \
+  --exclude-imports \
+  --exclude-source-info \
+  --output-format json \
+  -o - | jq '.file[].name'
+
+# Build a specific module directory
+easyp build --dir services/billing -o dist/billing.pb
+```
+
+## `easyp build` vs `easyp generate --descriptor_set_out`
+
+| Aspect | `easyp build` | [`easyp generate --descriptor_set_out`](/docs/cli/generator#export-descriptors) |
+|--------|---------------|--------------------------------------------------------------------------------|
+| Scope | Single producer module (`protobuf.mod`) or plain directory | Consumer generation project(s) (`easyp.gen.yaml`, `--project`, `--all`, `--config`) |
+| Requires `easyp.gen.yaml` | No | Yes |
+| Runs plugins & `managed` options | No | Yes |
+| Transitive imports in output | Included by default (opt out with `--exclude-imports`) | Omitted by default (opt in with `--include_imports`) |
+| `SourceCodeInfo` in output | Included by default (opt out with `--exclude-source-info`) | Included |
+| Output formats & destinations | `binpb`, `json`, `txtpb`, optional `gzip`, file or `-` (`stdout`), or compile-only | Binary `FileDescriptorSet` file (`--descriptor_set_out`) or per-project directory (`--descriptor_set_out_dir`) |

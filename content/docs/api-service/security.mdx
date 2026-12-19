@@ -59,8 +59,9 @@ Anonymous `GenerateCode` is less dangerous — the caller chooses the input, not
 the code — but a registered plugin with a parsing bug is still attack surface
 reachable by anyone who can reach the port. Set
 `auth.require_authentication: true` or restrict the network if that matters,
-knowing that the easyp CLI cannot send a token (see
-[Client usage](/docs/api-service/client-usage)).
+noting that through `easyp v1.2.0` the CLI does not yet send bearer tokens
+(`EASYP_TOKEN` support over TLS or loopback is planned for the next CLI release;
+see [Client usage](/docs/api-service/client-usage)).
 
 ## What to register
 

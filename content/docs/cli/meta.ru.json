@@ -6,6 +6,7 @@
     "linter",
     "breaking-changes",
     "generator",
+    "build",
     "package-manager",
     "lsp",
     "auto-completion"
