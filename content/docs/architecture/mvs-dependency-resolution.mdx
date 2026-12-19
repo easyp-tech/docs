@@ -3,7 +3,7 @@ title: "MVS Dependency Resolution"
 description: "SemVer selection, compatible commit constraints, and reproducible Git dependencies in EasyP."
 ---
 
-EasyP resolves dependencies separately for each protobuf module. Semantic requirements use **Minimal Version Selection (MVS)**: select the maximum of the requested minimum versions. Exact Git commits and versionless requirements follow separate rules; SHA values have no invented SemVer ordering.
+EasyP resolves dependencies separately for each protobuf module. Semantic requirements use **Minimal Version Selection (MVS)**: select the maximum of the requested minimum versions. Untagged full Git commits and versionless requirements follow separate rules: when no semantic tag is required, untagged commits are ordered by UTC committer date rather than being treated as SemVer.
 
 ## Selection rules
 
@@ -12,11 +12,12 @@ EasyP resolves dependencies separately for each protobuf module. Semantic requir
 | Several SemVer minimums | Maximum requested minimum |
 | One explicit full SHA | Exact commit |
 | Selected SemVer and SHA of the same commit | Compatible; the tag stays in the lock for the semantic constraint |
-| Different explicit SHAs, or selected tag at another commit | Conflict error |
+| Multiple untagged full SHAs (including normalized legacy pseudo-versions), no SemVer tag required | Newest commit by UTC committer date; same-second ties broken via zero-network cached <code>parent</code>-header ancestry (<code>git cat-file commit</code>, <code>--depth=1</code> safe) |
+| Incomparable same-second SHAs, or selected SemVer tag at another commit | Conflict error |
 | Versionless alongside SemVer or SHA | Versionless requirement adds no constraint |
 | Only versionless requirements | Tidy uses the existing lock pin, or HEAD without one; update refreshes HEAD |
 
-A commit is not considered “newer” than a minimum version based on its date or ancestry. SemVer/SHA compatibility checks the selected tag's exact commit. If a stronger constraint replaces provisional HEAD, its dependency edges are rebuilt; dependencies and errors from discarded HEAD do not remain in the selected graph. Cyclic unstable versionless constraints are rejected.
+A commit is still never ordered against a SemVer tag by its date or ancestry: SemVer/SHA compatibility checks the selected tag's exact commit. Commit-date ordering applies only among untagged full commits (and normalized legacy pseudo-versions) when no SemVer tag is required, across <code>mod tidy</code>, <code>--frozen</code>, <code>validate-config</code> (using a read-only cached clock), and <code>migrate</code>. If a stronger constraint replaces provisional HEAD, its dependency edges are rebuilt; dependencies and errors from discarded HEAD do not remain in the selected graph. Cyclic unstable versionless constraints are rejected.
 
 ## Diamond dependency example
 

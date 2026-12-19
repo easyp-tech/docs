@@ -94,7 +94,7 @@ easyp mod tidy
 
 Если Git-зависимость на Buf объявляет `deps` из BSR, EasyP отфильтровывает самоссылки на собственные имена модулей этого репозитория, а встроенный `bsr.StaticResolver` сопоставляет **6 популярных BSR-модулей** (`buf.build/googleapis/googleapis`, `buf.build/grpc-ecosystem/grpc-gateway`, `buf.build/mercari/grpc-federation`, `buf.build/envoyproxy/protoc-gen-validate`, `buf.build/bufbuild/protovalidate` и `buf.build/temporalio/nexus-annotations`) с зафиксированными Git-снимками в `modules[].bsr` файла `protobuf.lock`. Незамапленные BSR-модули выводят предупреждение и записываются с `resolution: unresolved` (Git URL не угадывается); если достижимый импорт действительно требует такой модуль, добавьте соответствующий Git-модуль в `protobuf.mod`. Прямые BSR-зависимости в `protobuf.mod` потребителя не поддерживаются.
 
-Обновлённый `protobuf.mod` (нативные модули v2+ требуют суффикс мажорной версии `/v2` в пути модуля):
+Обновлённый `protobuf.mod` (пути без суффикса принимают любую мажорную версию, включая v2+; суффикс `/v2` опционален для параллельных мажорных линеек и при объявлении модулем должен совпадать со второй мажорной версией):
 
 ```protobuf
 // proto/user/protobuf.mod

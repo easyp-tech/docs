@@ -112,13 +112,19 @@ under `generate.inputs`.
 ## 4. CI
 
 - Replace `buf generate` with `easyp generate`.
-- Remove `BUF_TOKEN` from the generation step. The easyp CLI sends no token, so
-  the service must be reachable from CI with anonymous reads over TLS. Restrict
-  it at the network level (private network, VPN, IP allow-list at the ingress).
+- Replace `BUF_TOKEN` with `EASYP_TOKEN` if your service sets
+  `auth.require_authentication: true` (the easyp CLI sends
+  `authorization: Bearer <token>` over TLS or loopback and refuses plaintext
+  non-loopback `http://`). If reads remain anonymous, remove `BUF_TOKEN` and
+  restrict the service at the network level (private network, VPN, IP
+  allow-list at the ingress). Note that the CLI still does not support client
+  certificates (mTLS).
 - If your service certificate is issued by a private CA, add that CA to the CI
   image's system trust store: the easyp CLI uses the system store only.
-- Generation calls time out after 30 seconds on the client. Plugins that need
-  longer on large schemas will fail; check your slowest plugin before switching.
+- Generation calls default to a **120-second** client timeout (matching the
+  service's default `worker_pool.generation_timeout`; `Plugins` version lookups
+  default to 30 seconds). Set `EASYP_REMOTE_TIMEOUT` (for example
+  `EASYP_REMOTE_TIMEOUT=5m`) if plugins need longer on large schemas.
 
 ## 5. Verify
 

@@ -244,8 +244,8 @@ Write credentials are being rejected faster than
 By default reads are anonymous, so everything here is a mutating call:
 CreatePlugin, UpdatePlugin, DeletePlugin. With
 `auth.require_authentication: true` (`AUTH_REQUIRE_AUTHENTICATION=true`, set via
-`extraEnv` in Helm) on, reads count too — and every easyp CLI
-user is a failure, since the CLI sends no token. The `reason` label separates
+`extraEnv` in Helm) on, reads count too — including any `easyp` CLI caller
+running without `EASYP_TOKEN` set. The `reason` label separates
 `no_credentials` (nothing sent) from `unknown_token` (a token that matches no
 digest).
 

@@ -57,11 +57,14 @@ auth:
 `UNAUTHENTICATED`.
 
 <Callout type="warn">
-easyp CLI не отправляет токен и не умеет предъявлять клиентский сертификат.
-Сервисом с `auth.require_authentication: true` или listener'ом, требующим
-взаимный TLS, из `easyp generate` напрямую пользоваться нельзя. Для доверенных
-сетей поставьте перед ним прокси, который сам делает mTLS, или используйте Go
-SDK — он поддерживает и то, и другое (`sdk.WithToken`,
+easyp CLI поддерживает статическую bearer-аутентификацию через `EASYP_TOKEN`
+(`authorization: Bearer <token>` в вызовах `Plugins` и `GenerateCode` по TLS
+или на loopback; передача по нешифрованному не-loopback `http://`
+блокируется), поэтому он работает напрямую с сервисом при
+`auth.require_authentication: true`. Однако CLI по-прежнему не умеет
+предъявлять клиентский сертификат (mTLS). Для listener'а, требующего взаимный
+TLS, поставьте перед ним прокси, который завершает mTLS для доверенных сетей,
+или используйте Go SDK — он поддерживает оба варианта (`sdk.WithToken`,
 `sdk.WithTransportCredentials`).
 </Callout>
 

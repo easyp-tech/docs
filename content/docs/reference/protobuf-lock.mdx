@@ -25,7 +25,7 @@ description: "Specification for protobuf.lock, the generated lockfile securing r
       type: "string"
     },
     "modules[].version": {
-      description: "Selected SemVer tag or full commit hash for an exact-commit or versionless requirement.",
+      description: "Selected canonical SemVer tag (including short SemVer such as v1 or v1.2, and numeric Git tags like 0.0.326 canonicalized to v0.0.326) or full commit hash for an exact-commit or versionless requirement.",
       type: "string"
     },
     "modules[].commit": {
@@ -108,7 +108,7 @@ An explicitly extended producer-policy fragment with an arbitrary filename is re
 
 The v1 cache reuses an object store per Git remote. A known exact commit can be fetched without contacting the remote. A cold request first tries a depth-one fetch of the exact commit; if the server rejects that request, EasyP falls back to advertised reachable history. The original commit is still required: HEAD is never substituted. Tag lookups are refreshed separately so cache reuse cannot hide a retag. A commit absent from cache can still require access to its source.
 
-The <code>source</code> identity and SemVer <code>version</code> must satisfy the [major-version rules](/docs/reference/protobuf-mod): unsuffixed v0/v1, matching <code>/vN</code> for v2+. Invalid suffixes fail before installation. An unsuffixed v2+ <code>+incompatible</code> entry additionally requires the exact revision to have no native manifest, including when installed content is already cached. Commit pins still verify the exact native module identity, including in frozen mode.
+The <code>source</code> identity and SemVer <code>version</code> must satisfy the [major-version rules](/docs/reference/protobuf-mod): an unsuffixed identity accepts any semantic major (including v2+ and non-<code>+incompatible</code> build metadata), while an explicit <code>/vN</code> suffix (N &gt;= 2, no leading zeros) must match major <code>N</code>. Invalid suffixes (<code>/v0</code>, <code>/v1</code>, <code>/v01</code>, <code>/v2.0</code>) fail before installation. An unsuffixed v2+ <code>+incompatible</code> entry additionally requires the exact revision to have no native manifest, including when installed content is already cached. Commit pins still verify the exact native module identity, including in frozen mode.
 
 ## MCP reference
 

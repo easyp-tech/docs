@@ -2,7 +2,7 @@ import type { AppLocale } from './i18n'
 
 /**
  * The public roadmap. Statuses were checked against releases and merged PRs on
- * 2026-12-08: "shipped" means in a published release, "now" means being worked
+ * 2026-12-19: "shipped" means in a published release, "now" means being worked
  * on or merged but not yet released. Order inside "next" is the order of work;
  * there are no dates on purpose.
  */
@@ -53,6 +53,14 @@ const en = {
   shippedTitle: 'Shipped',
   shippedBody: 'Released and available today, newest first.',
   shipped: [
+    {
+      date: '2026-12-12',
+      product: 'cli',
+      version: 'v1.2.0',
+      title: 'easyp 1.2: easyp build and protobuf.lock schema validation',
+      body: 'Standalone easyp build command to compile protobuf modules or plain directories with easyprotoc into deterministic binpb, json, or txtpb FileDescriptorSets (with optional gzip compression, --exclude-imports, --exclude-source-info, --path/--package filters, and --frozen) without easyp.gen.yaml or plugins, plus EASYP_REMOTE_TIMEOUT and full protobuf.lock semantic schema validation.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.2.0',
+    },
     {
       date: '2026-12-08',
       product: 'cli',
@@ -193,7 +201,6 @@ const en = {
       product: 'cli',
       tagline: 'A drop-in buf replacement',
       now: [
-        { title: 'easyp build', body: 'Compile to descriptor sets without a generate config.' },
         { title: 'easyp format', body: '-w, --diff, --exit-code, --stdin-filepath.' },
         {
           title: 'easyp migrate --from-buf',
@@ -309,6 +316,14 @@ const ru: typeof en = {
   shippedTitle: 'Сделано',
   shippedBody: 'Вышло и доступно уже сейчас, от новых к старым.',
   shipped: [
+    {
+      date: '2026-12-12',
+      product: 'cli',
+      version: 'v1.2.0',
+      title: 'easyp 1.2: команда easyp build и валидация схемы protobuf.lock',
+      body: 'Автономная команда easyp build для компиляции protobuf-модулей и обычных каталогов через easyprotoc в детерминированные FileDescriptorSet форматов binpb, json и txtpb (с опциональным gzip-сжатием, --exclude-imports, --exclude-source-info, фильтрами --path/--package и --frozen) без easyp.gen.yaml и плагинов, а также EASYP_REMOTE_TIMEOUT и полная семантическая валидация схемы protobuf.lock.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.2.0',
+    },
     {
       date: '2026-12-08',
       product: 'cli',
@@ -449,7 +464,6 @@ const ru: typeof en = {
       product: 'cli',
       tagline: 'Замена buf один в один',
       now: [
-        { title: 'easyp build', body: 'Сборка дескрипторов без конфига генерации.' },
         { title: 'easyp format', body: '-w, --diff, --exit-code, --stdin-filepath.' },
         {
           title: 'easyp migrate --from-buf',

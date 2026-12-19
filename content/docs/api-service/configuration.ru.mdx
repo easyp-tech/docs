@@ -135,7 +135,7 @@ easyp-svc config print --cfg config.yml --changed     # только отлич�
 | Ключ YAML | Переменная | Тип | По умолчанию | Описание |
 |---|---|---|---|---|
 | `auth.write_tokens` | `AUTH_WRITE_TOKENS` | список `{name, sha256}` | — | Токены, которым разрешены `CreatePlugin`, `UpdatePlugin`, `DeletePlugin`. Хранятся только sha256-дайджесты. В окружении: `name=<64 hex>,name=<64 hex>`. **Пусто — запись запрещена всем.** |
-| `auth.require_authentication` | `AUTH_REQUIRE_AUTHENTICATION` | bool | `false` | Требовать токен на каждом RPC (кроме Health) и на MCP. easyp CLI не умеет отправлять токен, так что с этой настройкой он перестаёт работать. |
+| `auth.require_authentication` | `AUTH_REQUIRE_AUTHENTICATION` | bool | `false` | Требовать токен на каждом RPC (кроме Health) и на MCP. Задайте `EASYP_TOKEN` в `easyp` CLI (передаётся по TLS или на loopback; блокируется на нешифрованном не-loopback `http://`) либо используйте `sdk.WithToken` в Go SDK. |
 
 ## telemetry
 
