@@ -1,7 +1,9 @@
 ---
 title: "Generate Go code"
-description: "A minimal EasyP v1 generator using Go plugins."
+description: "A minimal EasyP v1 generator using remote or local Go plugins."
 ---
+
+EasyP compiles `.proto` files into descriptors with its built-in pure-Go `easyprotoc` compiler (no `protoc` required), while Go source files are emitted by plugins. Because **`go` and `go-grpc` are not among the 15 built-in WASM plugins**, choose either hosted remote plugins on [`plugins.easyp.tech`](/plugins) (Option A) or local `protoc-gen-go` and `protoc-gen-go-grpc` binaries on `PATH` (Option B).
 
 Declare the source root in `protobuf.mod`:
 
@@ -10,7 +12,39 @@ module github.com/acme/contracts
 roots proto
 ```
 
-Select that module and the plugins in `easyp.gen.yaml`:
+## Option A: Remote plugins (zero local setup)
+
+Select the module and pinned remote plugins in `easyp.gen.yaml`:
+
+```yaml
+version: v1
+inputs:
+  modules: [github.com/acme/contracts]
+plugins:
+  - remote: plugins.easyp.tech/protocolbuffers/go
+    version: v1.36.11
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/grpc/go
+    version: v1.6.2
+    out: ./gen/go
+    opts:
+      paths: source_relative
+```
+
+Then run `easyp generate` — no local Go plugin binaries are needed.
+
+## Option B: Local plugins on `PATH`
+
+Install `protoc-gen-go` and `protoc-gen-go-grpc` on `PATH`:
+
+```bash
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+```
+
+Configure `easyp.gen.yaml`:
 
 ```yaml
 version: v1
@@ -27,7 +61,11 @@ plugins:
       paths: source_relative
 ```
 
-Install `protoc-gen-go` and `protoc-gen-go-grpc` on `PATH` (note: `go` and `go-grpc` are **not** among the 15 built-in WASM plugins; to run without installing local Go plugins, use `remote: plugins.easyp.tech/protocolbuffers/go` and `remote: plugins.easyp.tech/grpc/go` with pinned `version:` fields), then run `easyp generate`. A `go_package` option in each source file, or `managed.go.package_prefix`, supplies the Go import path. See the [managed mode reference](/docs/reference/easyp-gen-yaml).
+Then run `easyp generate`.
+
+## Go import paths and `managed` mode
+
+A `go_package` option in each source file, or `managed.go.package_prefix`, supplies the Go import path. See the [managed mode reference](/docs/reference/easyp-gen-yaml).
 
 For example, adding `managed.go.package_prefix: github.com/acme/contracts/gen/go` maps the protobuf package `common.v1` to `github.com/acme/contracts/gen/go/common/v1`. With `paths: source_relative`, the generated files go to `gen/go/common/v1`, keeping directories aligned with the Go imports.
 

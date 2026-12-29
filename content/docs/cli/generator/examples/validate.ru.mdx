@@ -1,9 +1,32 @@
 ---
 title: "Генерация кода валидации"
-description: "Локальный плагин валидации в EasyP v1."
+description: "Удалённый или локальный плагин валидации в EasyP v1."
 ---
 
-Если `.proto` импортируют аннотации валидации, добавьте Git-модуль с этими файлами в `protobuf.mod`. Плагин запускается через `easyp.gen.yaml`:
+Если `.proto` импортируют аннотации валидации, добавьте Git-модуль с этими файлами в `protobuf.mod`.
+
+Ни `go`, ни `validate` не входят в **15 встроенных WASM-плагинов**: запускайте их удалённо через [`plugins.easyp.tech`](/ru/plugins) (без локальной установки плагинов) или установите `protoc-gen-go` и `protoc-gen-validate` в `PATH`.
+
+## Вариант A: удалённые плагины (`plugins.easyp.tech`)
+
+```yaml
+version: v1
+inputs:
+  modules: [github.com/acme/contracts]
+plugins:
+  - remote: plugins.easyp.tech/protocolbuffers/go
+    version: v1.36.11
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/bufbuild/validate-go
+    version: v1.3.3
+    out: ./gen/go
+    opts:
+      paths: source_relative
+```
+
+## Вариант B: локальные плагины в `PATH`
 
 ```yaml
 version: v1
@@ -21,11 +44,11 @@ plugins:
       paths: source_relative
 ```
 
-Параметр `paths: source_relative` у `validate` гарантирует, что файлы `*.pb.validate.go` запишутся рядом с `*.pb.go` в тот же каталог Go-пакета. Добавьте `protoc-gen-go` и `protoc-gen-validate` в `PATH`, затем выполните:
+Параметр `paths: source_relative` у плагина валидации гарантирует, что файлы `*.pb.validate.go` запишутся рядом с `*.pb.go` в тот же каталог Go-пакета. При выборе варианта B добавьте `protoc-gen-go` и `protoc-gen-validate` в `PATH`, затем выполните:
 
 ```bash
 easyp mod tidy
 easyp generate
 ```
 
-`easyp mod tidy` фиксирует зависимость схемы в `protobuf.lock`; генератор находит её импорты через lock. Версия локального плагина определяется исполняемым файлом в `PATH`.
+`easyp mod tidy` фиксирует зависимость схемы в `protobuf.lock`, а `easyprotoc` разрешает её импорты через этот lock. При использовании `name:` версия плагина определяется исполняемым файлом в `PATH`, а при использовании `remote:` точная версия фиксируется полем `version:`.

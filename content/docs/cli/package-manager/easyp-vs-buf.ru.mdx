@@ -33,12 +33,16 @@ easyp generate
 
 - **Фильтрация исходников**: Buf v1/v1beta1 <code>build.excludes</code> и v2 <code>modules[].includes</code> / <code>modules[].excludes</code> отбирают файлы без изменения их protobuf import paths. Исключённые файлы недоступны при импорте, генерации, линтинге, проверке breaking changes, проверке коллизий и vendoring.
 - **Известные BSR-зависимости (`bsr.StaticResolver`)**: EasyP читает <code>deps</code> из Buf v1, v1beta1 и v2, отфильтровывает самоссылки и ссылки на соседние модули внутри одного репозитория (по <code>name</code> / <code>modules[].name</code>) и сопоставляет **6 популярных BSR-модулей** с зафиксированными Git-снимками без обращений к BSR:
-  - `buf.build/googleapis/googleapis`
-  - `buf.build/grpc-ecosystem/grpc-gateway`
-  - `buf.build/mercari/grpc-federation`
-  - `buf.build/envoyproxy/protoc-gen-validate`
-  - `buf.build/bufbuild/protovalidate`
-  - `buf.build/temporalio/nexus-annotations`
+
+  | BSR-модуль | Сопоставленный Git-модуль | Закреплённая ревизия |
+  | --- | --- | --- |
+  | `buf.build/googleapis/googleapis` | `github.com/googleapis/googleapis` | `03a91044136a014466d4293eb1fe91f2b02075d2` |
+  | `buf.build/grpc-ecosystem/grpc-gateway` | `github.com/grpc-ecosystem/grpc-gateway` | `v2.31.0+incompatible` |
+  | `buf.build/mercari/grpc-federation` | `github.com/mercari/grpc-federation` | `v1.27.0` |
+  | `buf.build/envoyproxy/protoc-gen-validate` | `github.com/bufbuild/protoc-gen-validate` | `v1.3.3` |
+  | `buf.build/bufbuild/protovalidate` | `github.com/bufbuild/protovalidate` | `v1.3.0` |
+  | `buf.build/temporalio/nexus-annotations` | `github.com/nexus-rpc/nexus-proto-annotations` | `v0.1.0` |
+
 - **Lock-файл и ограничения**: сопоставленные привязки BSR сохраняются в <code>modules[].bsr</code> файла <code>protobuf.lock</code> со значением <code>resolution: compatibility_snapshot</code> (воспроизводятся без изменений в режиме <code>--frozen</code>; эквивалентность ревизии BSR и её BSR digest не проверяются). Незамапленные BSR-модули выводят предупреждение и записываются с <code>resolution: unresolved</code> (без поля <code>git</code>) вместо падения при загрузке — EasyP не угадывает Git URL, а прямые BSR-зависимости в собственном <code>protobuf.mod</code> потребителя не поддерживаются. Если достижимый <code>.proto</code>-импорт действительно требует файл из такого модуля, <code>easyp mod tidy</code> завершится ошибкой и подскажет, какие BSR-модули были пропущены, чтобы добавить нужный Git-модуль в <code>protobuf.mod</code>.
 
 После <code>mod tidy</code> команда <code>mod vendor</code> копирует разрешённые <code>.proto</code> зафиксированной Git-зависимости в <code>easyp_vendor</code> с учётом корней и фильтров из её конфигурации Buf. Подробнее — в [руководстве менеджера пакетов](/ru/docs/cli/package-manager#зависимости-на-buf-или-старом-easyp).

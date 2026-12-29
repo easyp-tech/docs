@@ -3,10 +3,10 @@ title: "Быстрый старт"
 description: "Создание protobuf-модуля, добавление зависимостей, генерация кода, линтинг и проверка совместимости в EasyP v1."
 ---
 
-[Установите EasyP v1](/ru/docs/introduction/install) и убедитесь, что доступен Git. EasyP v1 компилирует `.proto`-файлы встроенным pure-Go компилятором `easyprotoc`, поэтому **устанавливать `protoc` не нужно**.
+[Установите EasyP v1](/ru/docs/introduction/install) и убедитесь, что доступен Git. EasyP v1 парсит, связывает и компилирует `.proto`-файлы в дескрипторы встроенным pure-Go компилятором `easyprotoc` (**устанавливать `protoc` не нужно**), а код на целевых языках генерирует с помощью плагинов.
 
 <Callout type="info">
-В EasyP встроены **15 WASM-плагинов** (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby` и их gRPC-пары `grpc_*`). **`go` и `go-grpc` не входят во встроенные WASM-плагины**: запускайте их удалённо через `plugins.easyp.tech` (без локальной установки плагинов) или установите `protoc-gen-go` в `PATH`.
+В EasyP встроены **15 WASM-плагинов**: 8 базовых генераторов (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`) и 7 gRPC-генераторов (`grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, `grpc_ruby`). **`go` и `go-grpc` не входят во встроенные WASM-плагины**: запускайте их удалённо через [`plugins.easyp.tech`](/ru/plugins) (без локальной установки плагинов) или установите `protoc-gen-go` / `protoc-gen-go-grpc` в `PATH`.
 </Callout>
 
 ## 1. Создайте модуль
@@ -39,7 +39,7 @@ message Hello {
 }
 ```
 
-Укажите корень исходников в `protobuf.mod`:
+Укажите корень исходников в `protobuf.mod` (каждый каталог, перечисленный в `roots`, должен существовать на диске):
 
 ```text
 module github.com/acme/contracts
@@ -52,7 +52,12 @@ roots proto
 easyp get github.com/googleapis/googleapis
 ```
 
-`easyp get` добавляет прямую зависимость в `protobuf.mod`, записывает транзитивные зависимости с пометкой `// indirect` и фиксирует точные коммиты и хеши в `protobuf.lock`.
+`easyp get` добавляет прямую зависимость в `protobuf.mod`, записывает транзитивные зависимости с пометкой `// indirect` и фиксирует точные коммиты и хеши в `protobuf.lock`. Здесь суффикс `@version` опущен, так как `googleapis` не публикует SemVer-теги релизов — вызов без `@version` разрешает и фиксирует текущий `HEAD` (для репозиториев с тегами передавайте `@vX.Y.Z` или `@<commit>`).
+
+<Callout type="info">
+- **Первая загрузка `googleapis`**: При первом скачивании `googleapis` загружает ~12 МБ proto-объектов в `~/.easyp`. В медленных сетях или через VPN EasyP каждые 15 секунд выводит `Dependency operation still running` — это штатный индикатор прогресса, а не зависание или цикл повторов.
+- **Существующие репозитории с несколькими внешними импортами**: `easyp get` проверяет все достижимые импорты локальных `.proto` перед записью `protobuf.lock`. В существующих репозиториях, чьи `.proto`-файлы уже импортируют несколько внешних репозиториев, объявите их все в блоке `require (...)` внутри `protobuf.mod` и один раз выполните `easyp mod tidy`.
+</Callout>
 
 ## 3. Настройте генерацию
 

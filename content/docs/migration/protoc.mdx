@@ -1,5 +1,6 @@
 ---
 title: "Moving from protoc to EasyP v1"
+description: "Translate protoc include paths, plugins, and validation scripts to EasyP v1."
 ---
 
 Map the existing source roots, plugins and checks to v1 explicitly. EasyP v1 compiles `.proto` files with its built-in pure-Go `easyprotoc` compiler (including built-in `google/protobuf/*.proto` well-known types and Protobuf Editions 2023), so you no longer need to install `protoc` itself. The <code>easyp migrate</code> command accepts EasyP v0 configuration, not arbitrary scripts or another tool's configuration. Keep the original inputs and generated output for comparison.
@@ -49,7 +50,7 @@ Map individual checks by their actual identifiers and results; similarly named p
 
 ## Dependencies and result verification
 
-Declare external dependencies with <code>easyp get</code> or manifest <code>require</code> directives. An arbitrary proto import does not uniquely identify a Git source. Run <code>mod tidy</code> for initial resolution and commit the lock; subsequent checks use <code>mod download</code>, not an implicit version update.
+Map external <code>-I</code> / <code>--proto_path</code> directories to Git modules in <code>protobuf.mod</code> (an arbitrary proto import does not uniquely identify a Git source). Make sure every local directory listed in <code>roots</code> exists on disk, and never include a trailing slash <code>/</code> on <code>module</code> or <code>require</code> identities. For an existing <code>protoc</code> repository whose <code>.proto</code> files already import multiple external dependencies, declare all direct <code>require</code> modules in <code>protobuf.mod</code> first — using a versionless entry such as <code>github.com/googleapis/googleapis</code> (pins <code>HEAD</code>) or a 40-character commit SHA for tagless repositories — and run <code>easyp mod tidy</code> once (running <code>easyp get</code> one by one fails with <code>cannot resolve imports</code> while other external imports remain unresolved). Commit <code>protobuf.lock</code> after initial resolution; subsequent CI checks use <code>mod download</code>, not an implicit version update.
 
 ~~~bash
 easyp validate-config

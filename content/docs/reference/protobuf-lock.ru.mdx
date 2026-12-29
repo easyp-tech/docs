@@ -21,7 +21,7 @@ description: "Спецификация файла protobuf.lock, автомат�
       type: "object[]"
     },
     "modules[].source": {
-      description: "Канонический URL Git-репозитория модуля.",
+      description: "Точный канонический идентификатор модуля (например, github.com/acme/shared, без завершающего слеша '/').",
       type: "string"
     },
     "modules[].version": {
@@ -95,6 +95,8 @@ modules:
 - <code>easyp mod tidy</code> разрешает объявленные требования, обновляет indirect-записи и lock. Для требования, оставшегося без ограничений версии, сохраняет прежний коммит из lock.
 - <code>easyp mod update</code> обновляет SemVer-зависимости в пределах текущей мажорной версии, освежает всё ещё неограниченные требования до HEAD и сохраняет явные хеши коммитов.
 - <code>easyp mod download</code> загружает точные коммиты из lock и проверяет содержимое, не меняя зафиксированные версии.
+
+Команды <code>get</code>, <code>mod tidy</code> и <code>mod update</code> записывают <code>protobuf.lock</code> атомарно только после того, как весь граф зависимостей загружен, проверен на коллизии исходников и сопоставлен со всеми достижимыми локальными <code>.proto</code>-импортами. Если загрузка из Git прервана, превысила <code>EASYP_GIT_TIMEOUT</code> (по умолчанию <code>5m</code>; активные фазы каждые 15 секунд выводят <code>Dependency operation still running</code>) или не прошла проверку импортов (<code>cannot resolve imports</code>), <code>protobuf.lock</code> остаётся несозданным или неизменным, а уже скачанные Git-объекты сохраняются в кеше <code>$EASYPPATH/v1/git</code> (по умолчанию <code>$HOME/.easyp/v1/git</code>).
 
 ## Неизменность версий и кеш
 

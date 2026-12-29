@@ -22,21 +22,23 @@ EasyP v1 is the current stable release. Every channel below installs v1; project
   <Tab value="Install Script">
     #### Install script (Linux, macOS & CI/CD)
 
-    Download the latest release, verify its SHA-256 checksum against the release checksums file, and install `easyp` and `easyp-mcp` into `~/.local/bin`:
+    Auto-detects your OS and CPU architecture, downloads the latest release archive, verifies its SHA-256 checksum against the release checksums file, and installs `easyp` and `easyp-mcp` into `~/.local/bin` without `sudo` (make sure `~/.local/bin` is on your `PATH`):
 
     ```bash
     curl -fsSL https://easyp.tech/install.sh | sh
     ```
 
-    In CI/CD, pin an exact version and destination directory:
+    In CI/CD, pin an exact version and destination directory (prepend `sudo` before `sh` if writing to `/usr/local/bin` as a non-root user):
 
     ```bash
-    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.2.0
+    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.3.1
     ```
 
     No Go toolchain or `protoc` installation is required.
   </Tab>
   <Tab value="Docker">
+    #### Docker
+
     The v1 CLI image is published to GHCR as `latest` and as each exact release tag:
 
     ```bash
@@ -44,10 +46,12 @@ EasyP v1 is the current stable release. Every channel below installs v1; project
       ghcr.io/easyp-tech/easyp:latest --version
     ```
 
-    Replace `--version` with the EasyP command you need, and pin an exact release tag (for example `ghcr.io/easyp-tech/easyp:v1.2.0`) in CI. This image contains the CLI; use Homebrew, the install script, or a release archive for the `easyp-mcp` stdio server.
+    Replace `--version` with the EasyP command you need, and pin an exact release tag (for example `ghcr.io/easyp-tech/easyp:v1.3.1`) in CI. This image contains the CLI; use Homebrew, the install script, or a release archive for the `easyp-mcp` stdio server.
   </Tab>
   <Tab value="Binary Download">
-    Every release archive contains both `easyp` and `easyp-mcp`. Download the archive for your OS and architecture from the [latest release](https://github.com/easyp-tech/easyp/releases/latest) and verify it with the release checksums. For Linux amd64:
+    #### Manual archive download (offline & air-gapped setups)
+
+    Use manual archive download for offline/air-gapped environments or policies that disallow `curl | sh` (otherwise the **Install Script** tab automates these exact steps). Every release archive contains both `easyp` and `easyp-mcp`. Download the archive for your OS and architecture from the [latest release](https://github.com/easyp-tech/easyp/releases/latest) and verify it with the release checksums. For Linux `amd64`:
 
     ```bash
     LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/easyp-tech/easyp/releases/latest)
@@ -61,9 +65,11 @@ EasyP v1 is the current stable release. Every channel below installs v1; project
     sudo install "easyp-${VERSION}-linux-amd64/easyp" "easyp-${VERSION}-linux-amd64/easyp-mcp" /usr/local/bin/
     ```
 
-    macOS archives use `darwin`; Windows archives use `.zip` and contain `.exe` binaries. No Go toolchain or `protoc` installation is needed to run these binaries.
+    macOS archives use `darwin` (and `shasum -a 256 --check --ignore-missing` instead of `sha256sum`); Windows archives use `.zip` and contain `.exe` binaries. No Go toolchain or `protoc` installation is needed to run these binaries.
   </Tab>
 </Tabs>
+
+`easyp` embeds the pure-Go `easyprotoc` compiler (no `protoc` required) and **15 built-in WASM codegen plugins**; languages outside that set — such as **`go` and `go-grpc`** — run either remotely via [`plugins.easyp.tech`](/plugins) or via local `protoc-gen-*` binaries on `PATH`.
 
 Configure your MCP client to run `easyp-mcp` as a stdio server; it exposes the v1 configuration reference through `easyp_config_describe`. For editor integration, run `easyp lsp --stdio` to start the built-in Protocol Buffers [language server](/docs/cli/lsp).
 
@@ -88,4 +94,4 @@ Code that imports EasyP as a library therefore moves to v1 on `go get -u` or `@l
 
 ## Build from source
 
-If prebuilt binaries are unavailable for your platform, clone [`easyp-tech/easyp`](https://github.com/easyp-tech/easyp) and build with **Go 1.26.6+** (`go build ./cmd/easyp ./cmd/easyp-mcp`, or `go install github.com/easyp-tech/easyp/cmd/easyp@latest`).
+If prebuilt binaries are unavailable for your platform, clone [`easyp-tech/easyp`](https://github.com/easyp-tech/easyp) and build with **Go 1.26.11+** (`go build ./cmd/easyp ./cmd/easyp-mcp`, or `go install github.com/easyp-tech/easyp/cmd/easyp@latest`).

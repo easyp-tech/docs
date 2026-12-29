@@ -29,6 +29,8 @@ require (
 )
 ```
 
+Не оставляйте завершающий слеш `/` в идентификаторах `module` и `require`. Для репозиториев без SemVer-тегов вроде `github.com/googleapis/googleapis` опустите версию (чтобы `easyp mod tidy` закрепил `HEAD` в `protobuf.lock`) либо укажите 40-символьный SHA коммита, а все прямые зависимости `require` перечислите в `protobuf.mod` сразу перед однократным запуском `easyp mod tidy`.
+
 ## 2. Перенесите правила линтинга и совместимости в `easyp.yaml`
 
 ```yaml

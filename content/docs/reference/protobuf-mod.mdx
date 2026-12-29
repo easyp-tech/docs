@@ -12,7 +12,7 @@ The <code>protobuf.mod</code> file resides at the root of a Protocol Buffer modu
 <TypeTable
   type={{
     module: {
-      description: "Canonical Git module identity, for example github.com/acme/user.",
+      description: "Canonical Git module identity without a trailing slash '/', for example github.com/acme/user.",
       type: "directive"
     },
     roots: {
@@ -20,7 +20,7 @@ The <code>protobuf.mod</code> file resides at the root of a Protocol Buffer modu
       type: "directive"
     },
     require: {
-      description: "Block declaring dependencies by module identity, optionally with a SemVer tag or full Git commit hash.",
+      description: "Block declaring dependencies by canonical module identity (without a trailing slash '/'), optionally with a v-prefixed SemVer tag or full 40/64-hex Git commit hash (or omit the version for tagless repositories to pin HEAD in protobuf.lock).",
       type: "directive block"
     },
     "require // indirect": {
@@ -48,7 +48,7 @@ roots (
 )
 
 require (
-    github.com/googleapis/googleapis v1.5.0
+    github.com/googleapis/googleapis
     github.com/acme/weather v1.2.3
     github.com/acme/gateway/v2 v2.19.0 // indirect
 )
@@ -61,15 +61,15 @@ replace github.com/acme/weather => ../weather-fork
 
 ## Behavior Rules
 
-1. **Git-Native Identity**: The canonical identity of a module is its Git URL (e.g., <code>github.com/acme/weather</code>).
+1. **Git-Native Identity**: The canonical identity of a module is its Git URL without a trailing slash <code>/</code> (e.g., <code>github.com/acme/weather</code>). Never leave a trailing slash pasted from a browser URL (such as <code>module gitlab.company.com/repo/</code> or <code>require github.com/googleapis/googleapis/</code>): EasyP preserves identity strings literally, so a trailing <code>/</code> breaks native identity checks, <code>/vN</code> major-version suffix detection, and creates distinct colliding module entries.
 2. **Per-Module Bounds**: Every module maintains its own independent <code>protobuf.mod</code>. MVS operates per-module rather than forcing global monorepo single-version constraints.
 3. **Local replacements**: Only main-module directives apply, including to transitive requirements; dependency-owned replacements are ignored. A replacement alone does not introduce a module. With <code>replace</code>, commands use a local effective graph and preserve <code>protobuf.lock</code> byte-for-byte; a missing lock is not created. <code>mod tidy</code> also leaves the manifest unchanged. <code>get</code> and <code>mod update</code> may edit explicit requirements without adding fork-only transitives. <code>mod download</code> installs only needed unreplaced snapshots. Remove replacements and run <code>mod tidy</code> to produce a publishable lock. See [local replacements](/docs/guides/debugging-replace).
 
 For multiple modules, place a <code>protobuf.mod</code> in each module directory. Module commands and <code>get</code> select the nearest ancestor manifest within the workspace; each module keeps its own <code>protobuf.lock</code>. <code>inputs.modules</code> selects local modules by identity or workspace-relative path. A consumer declares each nested Git module separately by its manifest identity.
 
-A version may be omitted, for example <code>require github.com/acme/contracts/proto/user</code>. This adds no constraint if the graph already supplies a SemVer or exact commit. Only a still-unconstrained requirement uses the existing lock pin during <code>tidy</code>, or current HEAD without a pin; <code>mod update</code> refreshes it to HEAD. An explicit full 40- or 64-hex-character commit remains an exact constraint.
+A version may be omitted, for example <code>require github.com/acme/contracts/proto/user</code> or tagless repositories such as <code>github.com/googleapis/googleapis</code> (which only has old non-SemVer tags like <code>common-protos-1_3_1</code>). This adds no constraint if the graph already supplies a SemVer or exact commit. Only a still-unconstrained requirement uses the existing lock pin during <code>tidy</code>, or current <code>HEAD</code> without a pin (so omitting the version in <code>protobuf.mod</code> lets <code>easyp mod tidy</code> pin current <code>HEAD</code> in <code>protobuf.lock</code>); <code>mod update</code> refreshes it to <code>HEAD</code>. An explicit full 40- or 64-hex-character commit SHA remains an exact constraint, or you can pass a non-SemVer tag such as <code>easyp get github.com/googleapis/googleapis@common-protos-1_3_1</code> so EasyP resolves it to a full commit SHA before writing <code>protobuf.mod</code>. Writing a non-SemVer tag or branch name directly in <code>protobuf.mod</code> fails with <code>expected semantic version or full Git commit</code>, and inventing a SemVer tag that does not exist upstream (such as <code>v1.3.1</code> on <code>googleapis</code>) fails with <code>git tag ...@v1.3.1 was not found</code>.
 
-SemVer requirements select the maximum requested minimum. Numeric unprefixed <code>MAJOR.MINOR.PATCH</code> Git tags such as <code>0.0.326</code> are canonicalized to <code>v0.0.326</code> (preferring the <code>v</code>-prefixed tag when both exist on the same commit, and failing if they diverge); exact non-<code>+incompatible</code> short SemVer tags such as <code>v1</code> and <code>v1.2</code> also match directly. When no semantic tag is required for a module, untagged full commits (including normalized legacy pseudo-versions) are ordered by UTC committer date, with a zero-network cached <code>parent</code>-header ancestry tie-breaker (<code>git cat-file commit</code>, compatible with <code>--depth=1</code>) when two commits share the same Unix second. Incomparable same-second commits conflict. A commit is still not ordered against a SemVer tag: SemVer and SHA requirements are compatible only when the selected tag points to that exact commit, and a selected tag at another commit conflicts. For a nested module in <code>proto/user</code>, version <code>v1.2.3</code> uses tag <code>proto/user/v1.2.3</code>. Each module has its own lock entry and roots.
+SemVer requirements select the maximum requested minimum. SemVer tokens written inside <code>protobuf.mod</code> itself always carry a leading <code>v</code>: <code>v0.0.326</code> matches remote <code>v0.0.326</code> or numeric unprefixed <code>0.0.326</code> (preferring the <code>v</code>-prefixed tag when both exist on the same commit, and failing if they diverge), while <code>easyp get repo@0.0.326</code> canonicalizes a numeric <code>MAJOR.MINOR.PATCH</code> Git tag to <code>v0.0.326</code> when updating the manifest; exact non-<code>+incompatible</code> short SemVer tags such as <code>v1</code> and <code>v1.2</code> also match directly. When no semantic tag is required for a module, untagged full commits (including normalized legacy pseudo-versions) are ordered by UTC committer date, with a zero-network cached <code>parent</code>-header ancestry tie-breaker (<code>git cat-file commit</code>, compatible with <code>--depth=1</code>) when two commits share the same Unix second. Incomparable same-second commits conflict. A commit is still not ordered against a SemVer tag: SemVer and SHA requirements are compatible only when the selected tag points to that exact commit, and a selected tag at another commit conflicts. For a nested module in <code>proto/user</code>, version <code>v1.2.3</code> uses tag <code>proto/user/v1.2.3</code>. Each module has its own lock entry and roots.
 
 A local <code>replace</code> may target a nested module directory. Its native manifest must declare the replaced identity, and its requirements participate in the effective graph. Relative paths always use the main manifest directory, even at transitive depths; absolute paths are used directly. Historical breaking comparisons map in-repository replacements to the corresponding revision snapshot and reject external local paths. Preserving the lock is an explicit EasyP invariant, not a claim that Go never changes <code>go.sum</code>.
 
@@ -96,6 +96,15 @@ An unsuffixed v2+ requirement is valid as written (for example <code>repo v2.26.
 See [Go major version suffixes](https://go.dev/ref/mod#major-version-suffixes) and [mapping versions to commits](https://go.dev/ref/mod#vcs-version).
 
 As in Go, an unversioned local replacement may contain a native manifest with the same unsuffixed identity while replacing an explicit legacy <code>+incompatible</code> requirement. This does not certify the published revision: the overlay preserves the shared lock, and frozen mode rejects replacements. Published fetches and both cold and warm locked installations still enforce the pre-native metadata check.
+
+## Editor file association
+
+Editors with Go support (VS Code, Cursor, Zed) associate `*.mod` files with `go.mod` by default, showing a Go icon and reporting false syntax errors on directives such as `roots proto`. Map `protobuf.mod` to plain text in your editor configuration (and use [`easyp lsp`](/docs/cli/lsp) for `.proto` language features):
+
+- **VS Code / Cursor** (`settings.json`): `"files.associations": { "protobuf.mod": "plaintext" }`
+- **Zed** (`settings.json`): `"file_types": { "Plain Text": ["protobuf.mod"] }`
+- **Neovim** (`init.lua`): `vim.filetype.add({ filename = { ["protobuf.mod"] = "text" } })`
+- **JetBrains IDEs**: **Settings → Editor → File Types → Text** → add `protobuf.mod` to **File name patterns**.
 
 ## MCP reference
 

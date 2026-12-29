@@ -80,7 +80,7 @@ version: v1
       type: "object[]"
     },
     "plugins[].name": {
-      description: "Имя локального бинарного файла или WASM плагина.",
+      description: "Вызывает protoc-gen-<name> из PATH или использует один из 15 встроенных WASM-плагинов (cpp, csharp, java, kotlin, objc, php, python, ruby, а также grpc_cpp, grpc_csharp, grpc_java, grpc_objc, grpc_php, grpc_python, grpc_ruby). Остальные имена — включая go и go-grpc — требуют protoc-gen-<name> в PATH (либо используйте remote).",
       type: "string"
     },
     "plugins[].path": {
@@ -169,17 +169,17 @@ managed:
       module: github.com/acme/order
       value: github.com/acme/backend/gen/order
 plugins:
-  - name: go
+  - name: go # требует protoc-gen-go в PATH (либо используйте remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: .
     with_imports: true
     opts: [module=github.com/acme/backend]
-  - name: go-grpc
+  - name: go-grpc # требует protoc-gen-go-grpc в PATH (либо используйте remote: plugins.easyp.tech/grpc/go + version)
     out: .
     with_imports: true
     opts: [module=github.com/acme/backend, require_unimplemented_servers=false]
 ~~~
 
-В примере Go-модуль потребителя называется <code>github.com/acme/backend</code>. Локальные модули объявляют имена <code>github.com/acme/user</code> и <code>github.com/acme/order</code>; их import path — <code>v1/user.proto</code> и <code>v1/order.proto</code>. Общая зависимость экспортирует <code>common/v1/common.proto</code>. Результаты попадают в отдельные каталоги <code>gen/user/v1</code>, <code>gen/order/v1</code> и <code>gen/common/v1</code>. Разным Go-пакетам нужны разные выходные каталоги; EasyP не добавляет неявный префикс имени модуля.
+В примере Go-модуль потребителя называется <code>github.com/acme/backend</code> (`name: go` и `name: go-grpc` вызывают локальные бинарники `protoc-gen-*` из `PATH`; замените их на `remote:` + `version:`, чтобы обойтись без локальной установки плагинов). Локальные модули объявляют имена <code>github.com/acme/user</code> и <code>github.com/acme/order</code>; их import path — <code>v1/user.proto</code> и <code>v1/order.proto</code>. Общая зависимость экспортирует <code>common/v1/common.proto</code>. Результаты попадают в отдельные каталоги <code>gen/user/v1</code>, <code>gen/order/v1</code> и <code>gen/common/v1</code>. Разным Go-пакетам нужны разные выходные каталоги; EasyP не добавляет неявный префикс имени модуля.
 
 ### Удалённая веб-генерация (<code>frontend/easyp.gen.yaml</code>)
 
@@ -218,7 +218,7 @@ managed:
       package: user.v1
       value: github.com/acme/backend/gen/user
 plugins:
-  - name: go
+  - name: go # требует protoc-gen-go в PATH (либо используйте remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: ./gen/go
 ~~~
 
@@ -234,7 +234,9 @@ plugins:
 
 По умолчанию генерируются все исходники выбранных модулей. Непустой <code>inputs.packages</code> фильтрует их по точному имени protobuf-пакета. Неизвестные имена отклоняются до запуска плагинов, нужные импорты остаются в графе компиляции.
 
-Удалённому плагину нужен <code>version</code>, например <code>v2.0.0</code>. EasyP передаёт именно эту версию удалённому генератору. Для локального <code>protoc-gen-&#42;</code> и встроенного WASM версию определяет выбранный исполняемый файл; отдельное поле <code>version</code> отклоняется, поскольку EasyP не может его проверить.
+## Источники запуска плагинов
+
+Удалённому плагину нужен <code>version</code>, например <code>v2.0.0</code>. EasyP передаёт именно эту версию удалённому генератору. gRPC-вызовы удалённых плагинов по умолчанию ограничены таймаутом `120s` (`EASYP_REMOTE_TIMEOUT`) и передают `EASYP_TOKEN` как Bearer-метаданные поверх TLS или на loopback. Для локального <code>protoc-gen-&#42;</code> и встроенного WASM версию определяет выбранный исполняемый файл; отдельное поле <code>version</code> отклоняется, поскольку EasyP не может его проверить.
 
 Для **15 встроенных WASM-плагинов** (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, `grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, `grpc_ruby`) приоритет имеет соответствующий `protoc-gen-*` в `PATH`; если его нет, EasyP запускает встроенный WASM-плагин. Остальные имена, включая `go` и `go-grpc`, **не** встроены в WASM и требуют локального бинарника `protoc-gen-*` в `PATH` (либо явного `path`, `command` или `remote` с `version`).
 
@@ -274,13 +276,13 @@ version: v1
 inputs:
   packages: [api.v1]
 plugins:
-  - name: go
+  - name: go # локальный protoc-gen-go в PATH (либо используйте remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: gen/go
     with_imports: true
-  - name: python
+  - name: python # встроенный WASM-плагин (или protoc-gen-python в PATH)
     out: gen/python
 ~~~
 
-Укажите существующий пакет модуля. Все его файлы становятся целями генерации, а необходимые импорты сохраняются для компиляции. В примере зависимости генерирует только Go-плагин; Python-плагин генерирует только выбранные файлы. Несвязанные пакеты, включая невалидные неиспользуемые объявления, не компилируются. Ошибки выбранных исходников и нужных импортов по-прежнему останавливают команду.
+Укажите существующий пакет модуля. Все его файлы становятся целями генерации, а необходимые импорты сохраняются для компиляции. В примере зависимости генерирует только Go-плагин (`protoc-gen-go` в `PATH` или `remote:` + `version:`); Python-плагин (один из 15 встроенных WASM-плагинов) генерирует только выбранные файлы. Несвязанные пакеты, включая невалидные неиспользуемые объявления, не компилируются. Ошибки выбранных исходников и нужных импортов по-прежнему останавливают команду.
 
 Сопоставление точное и выполняется среди всех модулей проекта. Неизвестный пакет отклоняется до запуска любого плагина, повтор имени не дублирует запуск. Экспорт дескрипторов учитывает тот же отбор. Отдельный <code>--include_imports</code> включает достижимые импорты в descriptor set, не меняя цели плагинов.

@@ -3,7 +3,7 @@ title: "CLI"
 description: "CLI EasyP v1: lint, breaking, generate, build, mod, get, lsp, migrate, validate-config и другие команды."
 ---
 
-CLI EasyP — локальный инструментарий для работы с Protocol Buffers на базе встроенного pure-Go компилятора `easyprotoc` (без установки `protoc`). Он включает встроенный языковой сервер `easyp lsp` для редакторов, а архивы релизов, Homebrew и сборка через Go также поставляют stdio MCP-сервер `easyp-mcp` для ИИ-клиентов.
+CLI EasyP — локальный инструментарий для работы с Protocol Buffers. Встроенный pure-Go компилятор `easyprotoc` заменяет `protoc` для парсинга, связывания, проверок `lint`/`breaking` и компиляции дескрипторов в `easyp build`, а `easyp generate` генерирует код через **15 встроенных WASM-плагинов**, удалённые плагины на [`plugins.easyp.tech`](/ru/plugins) или локальные бинарники `protoc-gen-*` в `PATH` (например, `protoc-gen-go`). CLI включает встроенный языковой сервер `easyp lsp` для редакторов, а скрипт установки (`install.sh`), архивы релизов, Homebrew и сборка через Go также поставляют stdio MCP-сервер `easyp-mcp` для ИИ-клиентов.
 
 | Команда | Алиас | Назначение |
 |---------|-------|------------|

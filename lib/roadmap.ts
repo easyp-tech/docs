@@ -2,7 +2,7 @@ import type { AppLocale } from './i18n'
 
 /**
  * The public roadmap. Statuses were checked against releases and merged PRs on
- * 2026-12-19: "shipped" means in a published release, "now" means being worked
+ * 2026-12-29: "shipped" means in a published release, "now" means being worked
  * on or merged but not yet released. Order inside "next" is the order of work;
  * there are no dates on purpose.
  */
@@ -53,6 +53,14 @@ const en = {
   shippedTitle: 'Shipped',
   shippedBody: 'Released and available today, newest first.',
   shipped: [
+    {
+      date: '2026-12-20',
+      product: 'cli',
+      version: 'v1.3.1',
+      title: 'easyp 1.3: authenticated remote plugins and expanded Git tag resolution',
+      body: 'EASYP_TOKEN bearer authentication forwarding over TLS (and localhost loopback) for private remote plugin services with a 120s default per-plugin generation deadline, resolution of numeric unprefixed MAJOR.MINOR.PATCH Git tags (such as 0.0.326) and short SemVer tags (v1, v1.2), deterministic commit-date ordering for untagged pins, protovalidate v1.3.0 BSR compatibility snapshot, and aligned easyp-mcp schema and spec documentation.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.3.1',
+    },
     {
       date: '2026-12-12',
       product: 'cli',
@@ -316,6 +324,14 @@ const ru: typeof en = {
   shippedTitle: 'Сделано',
   shippedBody: 'Вышло и доступно уже сейчас, от новых к старым.',
   shipped: [
+    {
+      date: '2026-12-20',
+      product: 'cli',
+      version: 'v1.3.1',
+      title: 'easyp 1.3: аутентификация для удалённых плагинов и расширенное разрешение Git-тегов',
+      body: 'Передача bearer-токена EASYP_TOKEN поверх TLS (и локального loopback) для приватных сервисов удалённых плагинов с таймаутом генерации 120s по умолчанию, поддержка числовых Git-тегов MAJOR.MINOR.PATCH без префикса v (например, 0.0.326) и коротких SemVer-тегов (v1, v1.2), детерминированный выбор версий без тегов по дате коммита, снапшот совместимости protovalidate v1.3.0 из BSR и синхронизированные схемы и спецификации easyp-mcp.',
+      url: 'https://github.com/easyp-tech/easyp/releases/tag/v1.3.1',
+    },
     {
       date: '2026-12-12',
       product: 'cli',

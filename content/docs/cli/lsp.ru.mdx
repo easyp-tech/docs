@@ -45,11 +45,13 @@ easyp lsp [--stdio] [--config <path>]
 
 ## Настройка редакторов
 
-<Tabs items={["Neovim", "Helix", "Zed", "VS Code"]}>
+<Tabs items={["Neovim", "Helix", "Zed", "VS Code", "JetBrains"]}>
   <Tab value="Neovim">
     Нативная настройка LSP в Neovim 0.11+:
 
     ```lua
+    vim.filetype.add({ filename = { ['protobuf.mod'] = 'text' } })
+
     vim.lsp.config('easyp', {
       cmd = { 'easyp', 'lsp', '--stdio' },
       filetypes = { 'proto' },
@@ -73,10 +75,13 @@ easyp lsp [--stdio] [--config <path>]
     ```
   </Tab>
   <Tab value="Zed">
-    Укажите бинарник языкового сервера Protobuf в `settings.json` редактора Zed:
+    Укажите бинарник языкового сервера Protobuf и привяжите `protobuf.mod` к обычному тексту в `settings.json` редактора Zed:
 
     ```json
     {
+      "file_types": {
+        "Plain Text": ["protobuf.mod"]
+      },
       "lsp": {
         "protobuf-language-server": {
           "binary": {
@@ -89,8 +94,28 @@ easyp lsp [--stdio] [--config <path>]
     ```
   </Tab>
   <Tab value="VS Code">
-    Настройте любой универсальный LSP-клиент или расширение языкового сервера Protobuf на запуск `easyp` с аргументами `["lsp", "--stdio"]` (например, указав путь к серверу `"easyp"` и аргументы `["lsp", "--stdio"]`).
+    Настройте любой универсальный LSP-клиент или расширение языкового сервера Protobuf на запуск `easyp` с аргументами `["lsp", "--stdio"]` (например, указав путь к серверу `"easyp"` и аргументы `["lsp", "--stdio"]`), и привяжите `protobuf.mod` к обычному тексту в `settings.json`:
+
+    ```json
+    {
+      "files.associations": {
+        "protobuf.mod": "plaintext"
+      }
+    }
+    ```
 
     Отдельное официальное расширение для VS Code — следующее в [дорожной карте](/ru/roadmap).
   </Tab>
+  <Tab value="JetBrains">
+    В IDE JetBrains (GoLand, IntelliJ IDEA, PyCharm, WebStorm, CLion):
+
+    1. Добавьте `easyp` в универсальный LSP-клиент (например, [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij) в разделе *Settings → Languages & Frameworks → Language Servers*) с командой `easyp lsp --stdio` и привязкой к шаблону файлов `*.proto`.
+    2. Откройте *Settings → Editor → File Types → Text* и добавьте `protobuf.mod` в список *File name patterns*.
+
+    Отдельный официальный плагин для JetBrains запланирован сразу после расширения VS Code в [дорожной карте](/ru/roadmap).
+  </Tab>
 </Tabs>
+
+<Callout type="info">
+Редакторы с поддержкой Go (такие как VS Code, Cursor, Zed и GoLand) по умолчанию связывают маску `*.mod` с `go.mod` (а Neovim — с Modula-2), из-за чего у `protobuf.mod` появляется иконка Go и ложные ошибки синтаксиса (красные точки) на валидных директивах EasyP вроде `roots proto`. Явная привязка `protobuf.mod` к обычному тексту отключает ложную диагностику до выхода официальных расширений EasyP.
+</Callout>

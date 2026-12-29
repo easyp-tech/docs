@@ -45,11 +45,13 @@ easyp lsp [--stdio] [--config <path>]
 
 ## Editor setup
 
-<Tabs items={["Neovim", "Helix", "Zed", "VS Code"]}>
+<Tabs items={["Neovim", "Helix", "Zed", "VS Code", "JetBrains"]}>
   <Tab value="Neovim">
     With Neovim 0.11+ native LSP configuration:
 
     ```lua
+    vim.filetype.add({ filename = { ['protobuf.mod'] = 'text' } })
+
     vim.lsp.config('easyp', {
       cmd = { 'easyp', 'lsp', '--stdio' },
       filetypes = { 'proto' },
@@ -73,10 +75,13 @@ easyp lsp [--stdio] [--config <path>]
     ```
   </Tab>
   <Tab value="Zed">
-    Point the Protobuf language server binary in Zed `settings.json` to `easyp`:
+    Point the Protobuf language server binary in Zed `settings.json` to `easyp` and map `protobuf.mod` to plain text:
 
     ```json
     {
+      "file_types": {
+        "Plain Text": ["protobuf.mod"]
+      },
       "lsp": {
         "protobuf-language-server": {
           "binary": {
@@ -89,8 +94,28 @@ easyp lsp [--stdio] [--config <path>]
     ```
   </Tab>
   <Tab value="VS Code">
-    Configure any generic LSP client or Protobuf language-server extension to launch `easyp` with `["lsp", "--stdio"]` (for example, setting the server binary path to `"easyp"` and arguments to `["lsp", "--stdio"]`).
+    Configure any generic LSP client or Protobuf language-server extension to launch `easyp` with `["lsp", "--stdio"]` (for example, setting the server binary path to `"easyp"` and arguments to `["lsp", "--stdio"]`), and associate `protobuf.mod` with plain text in `settings.json`:
+
+    ```json
+    {
+      "files.associations": {
+        "protobuf.mod": "plaintext"
+      }
+    }
+    ```
 
     A dedicated first-party VS Code extension is next on the [Roadmap](/roadmap).
   </Tab>
+  <Tab value="JetBrains">
+    In JetBrains IDEs (GoLand, IntelliJ IDEA, PyCharm, WebStorm, CLion):
+
+    1. Register `easyp` in a generic LSP client plugin (such as [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij) under *Settings → Languages & Frameworks → Language Servers*) with command `easyp lsp --stdio` mapped to `*.proto` files.
+    2. Open *Settings → Editor → File Types → Text* and add `protobuf.mod` under *File name patterns*.
+
+    A dedicated first-party JetBrains plugin follows the VS Code extension on the [Roadmap](/roadmap).
+  </Tab>
 </Tabs>
+
+<Callout type="info">
+Editors with Go support (such as VS Code, Cursor, Zed, and GoLand) associate `*.mod` with `go.mod` by default — or with Modula-2 in Neovim — showing a Go file icon and false syntax-error diagnostics (red dots) on valid EasyP directives like `roots proto`. Mapping `protobuf.mod` explicitly to plain text disables those false diagnostics until dedicated EasyP editor extensions ship.
+</Callout>

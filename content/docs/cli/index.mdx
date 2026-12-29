@@ -3,7 +3,7 @@ title: "CLI"
 description: "EasyP v1 command-line toolkit: lint, breaking, generate, build, mod, get, lsp, migrate, validate-config, and more."
 ---
 
-The EasyP CLI is the local toolkit for Protocol Buffers workflows, powered by the built-in pure-Go `easyprotoc` compiler (no `protoc` required). It includes the built-in `easyp lsp` language server for editors, and release archives, Homebrew, and Go installs also ship the `easyp-mcp` stdio server for AI clients.
+The EasyP CLI is the local toolkit for Protocol Buffers workflows. Its built-in pure-Go `easyprotoc` compiler replaces `protoc` for parsing, linking, lint/breaking analysis, and `easyp build` descriptor compilation, while `easyp generate` emits target-language code via **15 built-in WASM plugins**, remote plugins on [`plugins.easyp.tech`](/plugins), or local `protoc-gen-*` binaries on `PATH` (such as `protoc-gen-go`). It includes the built-in `easyp lsp` language server for editors, and the shell install script (`install.sh`), release archives, Homebrew, and Go installs also ship the `easyp-mcp` stdio server for AI clients.
 
 | Command | Alias | Purpose |
 |---------|-------|---------|

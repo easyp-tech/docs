@@ -3,7 +3,7 @@ title: "Документация EasyP"
 description: "Современный инструментарий Protocol Buffers — pure-Go компилятор, линтинг, Git-зависимости, генерация кода и проверка совместимости."
 ---
 
-EasyP v1 — современный инструментарий для Protocol Buffers со встроенным pure-Go компилятором (`easyprotoc`, без установки `protoc`), поддержкой Protobuf Editions 2023, 44 правилами линтинга, 69 проверками breaking changes, Git-нативным управлением зависимостями (MVS), 15 встроенными WASM-плагинами, локальной и удалённой генерацией кода, встроенным языковым сервером `easyp lsp` и MCP-сервером `easyp-mcp` для ИИ-инструментов.
+EasyP v1 — современный инструментарий для Protocol Buffers со встроенным pure-Go компилятором (`easyprotoc`), который заменяет `protoc` для парсинга, связывания и сборки дескрипторов и включает поддержку Protobuf Editions 2023, 44 правила линтинга, 69 проверок breaking changes, Git-нативное управление зависимостями (MVS), встроенный языковой сервер `easyp lsp` и MCP-сервер `easyp-mcp` для ИИ-инструментов. Генерация кода работает через плагины: 15 встроенных WASM-плагинов «из коробки», удалённые плагины на [`plugins.easyp.tech`](/ru/plugins) без локальной настройки или локальные бинарники `protoc-gen-*` в `PATH` (например, `protoc-gen-go`).
 
 <Callout type="info">
 Впервые здесь? Начните с [Быстрого старта](/ru/docs/introduction/quickstart) или [установки EasyP v1](/ru/docs/introduction/install). Переходите с v0? Используйте руководство по [миграции с EasyP v0](/ru/docs/migration/easyp-v0).
@@ -12,7 +12,7 @@ EasyP v1 — современный инструментарий для Protocol
 ## С чего начать
 
 - [Что такое EasyP?](/ru/docs/introduction/what-is) — обзор архитектуры, компилятор `easyprotoc` и структура файлов v1
-- [Установка EasyP](/ru/docs/introduction/install) — Homebrew (macOS и Linux), Go 1.26.6+, архивы релизов, Docker и `easyp-mcp`
+- [Установка EasyP](/ru/docs/introduction/install) — Homebrew (macOS и Linux), shell-скрипт установки (`install.sh`), Docker, архивы релизов, сборка из исходников (Go 1.26.11+) и `easyp-mcp`
 - [Быстрый старт](/ru/docs/introduction/quickstart) — создание модуля v1, добавление зависимостей, генерация, линтинг и проверка совместимости
 
 ## Основные разделы

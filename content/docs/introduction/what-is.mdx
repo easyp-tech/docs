@@ -38,6 +38,8 @@ EasyP v1 compiles `.proto` files with its own pure-Go compiler, **`easyprotoc`**
 - Supports **proto2**, **proto3**, and **Protobuf Editions 2023**
 - Compiles in parallel across all CPU cores (for example, compiling all 7,416 `googleapis` files with `--include_imports --include_source_info` takes ~0.88 s vs ~3.83 s for `protoc` on Apple M5 Pro)
 
+`easyprotoc` replaces `protoc` as the compiler frontend — handling parsing, import resolution, linking, and building descriptors for linting, breaking-change checks, `easyp build`, `easyp lsp`, and code generation. Target-language code is emitted by plugins: **15 built-in WASM plugins**, or for languages outside that set — including **`go` and `go-grpc`** — either zero-setup remote plugins via [`plugins.easyp.tech`](/plugins) or local `protoc-gen-*` binaries on `PATH`.
+
 ### Clear Separation of Concerns in Configuration
 Instead of overloading one file with unrelated concerns, EasyP v1 separates configuration into three focused files plus a lockfile:
 - **`protobuf.mod`** (+ **`protobuf.lock`**) — module identity, source `roots`, Git `require` dependencies with Minimal Version Selection (MVS), and local `replace` overrides
@@ -54,11 +56,11 @@ Release archives, Homebrew, and Go installs also provide `easyp-mcp`, a stdio Mo
 
 | Feature | Description |
 |---------|-------------|
-| **Built-in `easyprotoc` Compiler** | Pure-Go `.proto` compiler with zero `protoc` dependency, built-in well-known types, and Protobuf Editions 2023 support. |
+| **Built-in `easyprotoc` Compiler** | Pure-Go compiler frontend replacing `protoc` for parsing, linking, and building descriptors, with built-in well-known types and Protobuf Editions 2023 support. |
 | **Comprehensive Linting** | 44 rules organized across `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, and `UNARY_RPC` with reusable remote `extends` policies. |
 | **Breaking Change Detection** | 69 descriptor-backed rules across `FILE`, `PACKAGE`, `WIRE_JSON`, and `WIRE` profiles compared against any Git branch, tag, or commit. |
 | **Git-Native Package Manager** | MVS dependency resolution, `easyp get`, `mod tidy`/`download`/`update`/`vendor`, local `replace`, and cryptographic `protobuf.lock` verification. |
-| **Flexible Code Generation** | 15 built-in WASM plugins, local `PATH`/`path`/`command` plugins, and hosted or self-hosted remote plugins via EasyP API Service. |
+| **Flexible Code Generation** | Plugin-based code emission via 15 built-in WASM plugins, zero-setup remote plugins on [`plugins.easyp.tech`](/plugins) (or self-hosted EasyP API Service), and local `protoc-gen-*` / `path` / `command` plugins. |
 | **Developer & Agent Experience** | `easyp lsp` language server, `easyp validate-config`, `--format json`, bash/zsh completions, and the `easyp-mcp` stdio server. |
 
 ## Supported Plugin Sources
@@ -66,7 +68,7 @@ Release archives, Homebrew, and Go installs also provide `easyp-mcp`, a stdio Mo
 In `easyp.gen.yaml`, each entry under `plugins:` selects one of four execution sources:
 
 ### Local or Built-in WASM Plugins (`name:`)
-Uses `protoc-gen-<name>` from `PATH`, or falls back to one of the **15 built-in WASM plugins** (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, and `grpc_*` counterparts):
+Uses `protoc-gen-<name>` from `PATH`, or falls back to one of the **15 built-in WASM plugins**: 8 base generators (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`) plus 7 gRPC generators (`grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, and `grpc_ruby`; there is no built-in `grpc_kotlin`). Other names — including **`go` and `go-grpc`** — are not built-in WASM plugins and require `protoc-gen-<name>` on `PATH` (or `remote:` below):
 ```yaml
 version: v1
 plugins:

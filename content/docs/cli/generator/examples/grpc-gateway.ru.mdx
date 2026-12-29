@@ -1,9 +1,43 @@
 ---
 title: "Генерация gRPC-Gateway"
-description: "Запуск плагина gRPC-Gateway через конфиг EasyP v1."
+description: "Запуск плагина gRPC-Gateway удалённо или из PATH через конфиг EasyP v1."
 ---
 
-Если `.proto` модуля используют аннотации gRPC-Gateway, перечислите модуль и плагины в `easyp.gen.yaml`:
+Если `.proto`-файлы модуля используют аннотации gRPC-Gateway (`google/api/annotations.proto`), объявите `googleapis` в `protobuf.mod` (запись без версии разрешает и фиксирует текущий `HEAD`, так как `googleapis` не публикует SemVer-теги релизов; либо выполните `easyp get github.com/googleapis/googleapis`):
+
+```text
+module github.com/acme/contracts
+roots proto
+require github.com/googleapis/googleapis
+```
+
+`go`, `go-grpc` и `grpc-gateway` **не** входят во встроенные WASM-плагины. Запускайте их удалённо через [`plugins.easyp.tech`](/ru/plugins) без локальной установки плагинов либо установите `protoc-gen-go`, `protoc-gen-go-grpc` и `protoc-gen-grpc-gateway` в `PATH`.
+
+## Вариант A: удалённые плагины (`plugins.easyp.tech`)
+
+```yaml
+version: v1
+inputs:
+  modules: [github.com/acme/contracts]
+plugins:
+  - remote: plugins.easyp.tech/protocolbuffers/go
+    version: v1.36.11
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/grpc/go
+    version: v1.6.2
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/grpc-ecosystem/gateway
+    version: v2.29.0
+    out: ./gen/go
+    opts:
+      paths: source_relative
+```
+
+## Вариант B: локальные плагины в `PATH`
 
 ```yaml
 version: v1
@@ -24,6 +58,6 @@ plugins:
       paths: source_relative
 ```
 
-Добавьте соответствующие исполняемые файлы `protoc-gen-*` в `PATH`. В `protobuf.mod` потребителя объявите Git-модуль, содержащий `google/api/annotations.proto`, затем выполните `easyp mod tidy` и `easyp generate`. Импорт будет найден в корнях зафиксированной зависимости.
+При выборе варианта B предварительно добавьте `protoc-gen-go`, `protoc-gen-go-grpc` и `protoc-gen-grpc-gateway` в `PATH`. Затем выполните `easyp mod tidy` и `easyp generate` — `easyprotoc` найдёт `google/api/annotations.proto` в корнях зафиксированной зависимости в `protobuf.lock`.
 
-Имя плагина относится только к генерации; версии зависимостей схем указываются в `protobuf.mod`, а не в `easyp.gen.yaml`. См. [добавление зависимости](/ru/docs/guides/adding-dependency).
+Запись плагина относится только к генерации; версии зависимостей схем указываются в `protobuf.mod`, а не в `easyp.gen.yaml`. См. [добавление зависимости](/ru/docs/guides/adding-dependency).

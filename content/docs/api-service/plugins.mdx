@@ -21,8 +21,8 @@ reproducible.
 ## The catalogue
 
 The service repository's `registry/` directory holds a build recipe for every
-plugin easyp-tech publishes. In v1.3.2 that is **80 plugins that build 1522 distinct versions** (1743 are listed; see the [catalog](/docs/api-service/plugin-catalog) for why)
-in ten groups:
+plugin easyp-tech publishes. In v1.3.3 that is **82 plugins that build 1526 distinct versions** (1747 are listed; see the [catalog](/docs/api-service/plugin-catalog) for why)
+in eleven groups:
 
 | Group | Plugins |
 |---|---|
@@ -31,6 +31,7 @@ in ten groups:
 | `bufbuild` | 15 |
 | `connectrpc` | 9 |
 | `community` | 23 |
+| `easyp` | 2 |
 | `grpc-ecosystem` | 2 |
 | `apple` | 2 |
 | `anthropics` | 2 |
@@ -221,8 +222,9 @@ privileges.
 
 The group layout and the plugin set follow
 [bufbuild/plugins](https://github.com/bufbuild/plugins) (Apache-2.0), the
-catalogue behind Buf's remote plugins: the same ten owners, and the same
-`community/<author>-<tool>` naming. The recipes are written for this service's
-build (one Dockerfile per plugin taking `ARG VERSION`, a `plugin.yaml` version
-list, `/plugin` as the entrypoint) rather than copied per version. The two
-catalogues are maintained separately and their version lists differ.
+catalogue behind Buf's remote plugins: the same ten upstream owners (plus
+`easyp` for first-party plugins), and the same `community/<author>-<tool>`
+naming. The recipes are written for this service's build (one Dockerfile per
+plugin taking `ARG VERSION`, a `plugin.yaml` version list, `/plugin` as the
+entrypoint) rather than copied per version. The two catalogues are maintained
+separately and their version lists differ.

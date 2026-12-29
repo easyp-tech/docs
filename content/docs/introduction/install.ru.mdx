@@ -22,21 +22,23 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, 
   <Tab value="Скрипт установки">
     #### Скрипт установки (Linux, macOS и CI/CD)
 
-    Скачивает последний релиз, проверяет SHA-256 по файлу контрольных сумм релиза и устанавливает `easyp` и `easyp-mcp` в `~/.local/bin`:
+    Автоматически определяет ОС и архитектуру CPU, скачивает архив последнего релиза, проверяет SHA-256 по файлу контрольных сумм и устанавливает `easyp` и `easyp-mcp` в `~/.local/bin` без `sudo` (убедитесь, что `~/.local/bin` добавлен в `PATH`):
 
     ```bash
     curl -fsSL https://easyp.tech/install.sh | sh
     ```
 
-    В CI/CD закрепите точную версию и каталог установки:
+    В CI/CD закрепите точную версию и каталог установки (добавьте `sudo` перед `sh`, если записываете в `/usr/local/bin` без прав root):
 
     ```bash
-    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.2.0
+    curl -fsSL https://easyp.tech/install.sh | sh -s -- -b /usr/local/bin v1.3.1
     ```
 
     Для работы готовых бинарников не требуются ни Go, ни `protoc`.
   </Tab>
   <Tab value="Docker">
+    #### Docker
+
     Образ v1 CLI публикуется в GHCR под тегом `latest` и под точным тегом каждого релиза:
 
     ```bash
@@ -44,10 +46,12 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, 
       ghcr.io/easyp-tech/easyp:latest --version
     ```
 
-    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.2.0`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, скрипт установки или архив.
+    Замените `--version` нужной командой EasyP, а в CI закрепляйте точный тег (например, `ghcr.io/easyp-tech/easyp:v1.3.1`). В образе находится только CLI; для MCP-сервера `easyp-mcp` используйте Homebrew, скрипт установки или архив.
   </Tab>
   <Tab value="Бинарный архив">
-    Каждый архив релиза содержит `easyp` и `easyp-mcp`. Скачайте архив для своей ОС и архитектуры из [последнего релиза](https://github.com/easyp-tech/easyp/releases/latest) и проверьте его по контрольным суммам релиза. Для Linux amd64:
+    #### Ручное скачивание архива (офлайн и закрытые контуры)
+
+    Используйте ручное скачивание архива в офлайн-средах, закрытых контурах или там, где запрещён `curl | sh` (в остальных случаях вкладка **Скрипт установки** автоматизирует те же самые шаги). Каждый архив релиза содержит `easyp` и `easyp-mcp`. Скачайте архив для своей ОС и архитектуры из [последнего релиза](https://github.com/easyp-tech/easyp/releases/latest) и проверьте его по контрольным суммам релиза. Для Linux `amd64`:
 
     ```bash
     LATEST_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/easyp-tech/easyp/releases/latest)
@@ -61,9 +65,11 @@ description: "Установка EasyP v1 CLI и easyp-mcp через Homebrew, 
     sudo install "easyp-${VERSION}-linux-amd64/easyp" "easyp-${VERSION}-linux-amd64/easyp-mcp" /usr/local/bin/
     ```
 
-    Архивы для macOS используют `darwin`; для Windows используется `.zip` с бинарниками `.exe`. Для запуска готовых бинарников не требуются ни Go, ни `protoc`.
+    Архивы для macOS используют `darwin` (а для проверки контрольной суммы — `shasum -a 256 --check --ignore-missing` вместо `sha256sum`); для Windows используется `.zip` с бинарниками `.exe`. Для запуска готовых бинарников не требуются ни Go, ни `protoc`.
   </Tab>
 </Tabs>
+
+В бинарник `easyp` уже встроены pure-Go компилятор `easyprotoc` (без `protoc`) и **15 WASM-плагинов кодогенерации**; языки вне этого набора — например, **`go` и `go-grpc`** — запускаются удалённо через [`plugins.easyp.tech`](/ru/plugins) либо через локальные бинарники `protoc-gen-*` в `PATH`.
 
 Подключите `easyp-mcp` в MCP-клиенте как stdio-сервер: он отдаёт справочник конфигурации v1 через `easyp_config_describe`. Для интеграции с редакторами используйте `easyp lsp --stdio` — встроенный [языковой сервер](/ru/docs/cli/lsp) для Protocol Buffers.
 
@@ -88,4 +94,4 @@ EasyP v0 и v1 используют один путь модуля `github.com/e
 
 ## Сборка из исходников
 
-Если для вашей платформы нет готовых бинарников, склонируйте [`easyp-tech/easyp`](https://github.com/easyp-tech/easyp) и соберите проект с помощью **Go 1.26.6+** (`go build ./cmd/easyp ./cmd/easyp-mcp` или `go install github.com/easyp-tech/easyp/cmd/easyp@latest`).
+Если для вашей платформы нет готовых бинарников, склонируйте [`easyp-tech/easyp`](https://github.com/easyp-tech/easyp) и соберите проект с помощью **Go 1.26.11+** (`go build ./cmd/easyp ./cmd/easyp-mcp` или `go install github.com/easyp-tech/easyp/cmd/easyp@latest`).

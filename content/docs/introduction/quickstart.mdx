@@ -3,10 +3,10 @@ title: "Quickstart"
 description: "Create a protobuf module, add dependencies, generate code, lint, and check breaking changes with EasyP v1."
 ---
 
-[Install EasyP v1](/docs/introduction/install) and make sure Git is available. EasyP v1 compiles `.proto` files with its built-in pure-Go `easyprotoc` compiler, so **`protoc` is not required**.
+[Install EasyP v1](/docs/introduction/install) and make sure Git is available. EasyP v1 parses, links, and compiles `.proto` files into descriptors with its built-in pure-Go `easyprotoc` compiler (**`protoc` is not required**), and invokes code-generation plugins to emit target-language code.
 
 <Callout type="info">
-EasyP includes **15 built-in WASM plugins** (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, and their `grpc_*` counterparts). **`go` and `go-grpc` are not built-in WASM plugins**: either run them remotely via `plugins.easyp.tech` (zero local plugin setup) or install `protoc-gen-go` on your `PATH`.
+EasyP bundles **15 built-in WASM plugins**: 8 base generators (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`) and 7 gRPC generators (`grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, `grpc_ruby`). **`go` and `go-grpc` are not built-in WASM plugins**: either run them remotely via [`plugins.easyp.tech`](/plugins) (zero local plugin setup) or install `protoc-gen-go` / `protoc-gen-go-grpc` on your `PATH`.
 </Callout>
 
 ## 1. Initialize a module
@@ -39,7 +39,7 @@ message Hello {
 }
 ```
 
-Set the module's source root in `protobuf.mod`:
+Set the module's source root in `protobuf.mod` (every directory listed in `roots` must exist on disk):
 
 ```text
 module github.com/acme/contracts
@@ -52,7 +52,12 @@ If your protos import external Git modules (for example `google/api/annotations.
 easyp get github.com/googleapis/googleapis
 ```
 
-`easyp get` adds the direct requirement to `protobuf.mod`, records transitive dependencies as `// indirect`, and pins exact commits and hashes in `protobuf.lock`.
+`easyp get` adds the direct requirement to `protobuf.mod`, records transitive dependencies as `// indirect`, and pins exact commits and hashes in `protobuf.lock`. Here `@version` is omitted because `googleapis` does not publish SemVer release tags — omitting `@version` resolves and pins current `HEAD` (for tagged repositories, pass `@vX.Y.Z` or `@<commit>`).
+
+<Callout type="info">
+- **First-time `googleapis` download**: Fetching `googleapis` for the first time downloads ~12 MB of proto objects into `~/.easyp`. On slow networks or VPNs, EasyP logs `Dependency operation still running` every 15 seconds as a normal progress heartbeat — not a hang or retry loop.
+- **Existing repos with multiple external imports**: `easyp get` validates all reachable local `.proto` imports before writing `protobuf.lock`. In existing repositories whose `.proto` files already import multiple external repositories, declare all of them in `require (...)` inside `protobuf.mod` and run `easyp mod tidy` once.
+</Callout>
 
 ## 3. Configure generation
 
