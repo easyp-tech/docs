@@ -9,7 +9,7 @@ Run dependency verification, linting, breaking checks, and generation as separat
 
 This example assumes a root <code>protobuf.mod</code> and committed <code>protobuf.lock</code>, a root <code>easyp.yaml</code>, schemas in <code>proto</code>, and a root <code>easyp.gen.yaml</code> writing to tracked files under <code>gen</code>.
 
-The workflow below installs a pinned EasyP v1 release with SHA-256 verification on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.2.0`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
+The workflow below installs a pinned EasyP v1 release with SHA-256 verification on a standard GitHub-hosted `ubuntu-latest` runner (you can also use the container image `ghcr.io/easyp-tech/easyp:v1.3.1`, Homebrew on Linux/macOS, or a pre-provisioned self-hosted runner). Pass <code>--frozen</code> on CI steps so EasyP validates the committed manifest and lock, rejects local <code>replace</code> directives, and never modifies dependency files.
 
 Local and bundled plugins cannot use a YAML <code>version</code> pin; their versions are controlled by the installed executables and EasyP binary. Remote plugins require a separate pinned semantic <code>version</code> in <code>easyp.gen.yaml</code>.
 
@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 env:
-  EASYP_VERSION: "v1.2.0"
+  EASYP_VERSION: "v1.3.1"
 
 jobs:
   verify:
@@ -74,7 +74,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      EASYP_VERSION: "1.2.0"
+      EASYP_VERSION: "1.3.1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -155,7 +155,7 @@ Dependencies belong in <code>protobuf.mod</code>, with resolved commits and hash
 
 EasyP storage defaults to <code>~/.easyp</code> and can be relocated with <code>EASYPPATH</code>. If you cache it, include the OS, EasyP toolchain version, and relevant lockfile hashes in the cache key. A restored cache is an optimization; dependency verification still runs.
 
-For private dependencies, provision the Git authentication required by your sources before the dependency step. Keep credentials in the runner's approved secret mechanism and out of logs. A local replacement does not eliminate downloads unless the entire dependency graph is local or already verified in cache; remote plugins still need the network. Outside <code>--frozen</code>, <code>mod tidy</code> and <code>mod update</code> work with local replacements without rewriting <code>protobuf.lock</code>, and they are mutating commands rather than read-only CI checks; in CI, pass <code>--frozen</code> to reject every <code>replace</code> directive and refuse graph mutations.
+For private dependencies, provision the Git authentication required by your sources before the dependency step. Keep credentials in the runner's approved secret mechanism and out of logs. A local replacement does not eliminate downloads unless the entire dependency graph is local or already verified in cache; remote plugins still need the network. Outside <code>--frozen</code>, <code>mod tidy</code> and <code>mod update</code> work with local replacements without rewriting <code>protobuf.lock</code>, and they are mutating commands rather than read-only CI checks; in CI, pass <code>--frozen</code> to reject every <code>replace</code> directive and refuse graph mutations. If <code>easyp.gen.yaml</code> calls an authenticated private plugin service (<code>auth.require_authentication: true</code>), pass <code>EASYP_TOKEN</code> from GitHub Actions secrets so EasyP forwards bearer credentials over TLS (optional <code>EASYP_REMOTE_TIMEOUT</code> overrides the <code>120s</code> default).
 
 ## Troubleshooting
 

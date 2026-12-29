@@ -29,6 +29,8 @@ require (
 )
 ```
 
+Avoid trailing slashes `/` on `module` and `require` identities. For tagless repositories such as `github.com/googleapis/googleapis`, omit the version (so `easyp mod tidy` pins `HEAD` in `protobuf.lock`) or specify a 40-character commit SHA, and list all direct `require` modules together in `protobuf.mod` before running `easyp mod tidy` once.
+
 ## 2. Translate lint and breaking rules to `easyp.yaml`
 
 ```yaml

@@ -1,10 +1,11 @@
 ---
 title: "Auto completion"
+description: "Enable easyp CLI shell auto-completion for zsh and Bash."
 ---
 
 ## zsh auto-completion
 
-1. Add the following line to your ~/.zshrc startup script:
+1. Add the following line to your `~/.zshrc` startup script:
 
 ```bash
 source <(easyp completion zsh)
@@ -19,7 +20,7 @@ source ~/.zshrc
 ## Bash auto-completion
 
 1. Install [bash-completion](https://github.com/scop/bash-completion#installation) and add the software to your `~/.bashrc`.
-2. Add the following line to your ~/.bashrc startup script:
+2. Add the following line to your `~/.bashrc` startup script:
 
 ```bash
 source <(easyp completion bash)
@@ -30,3 +31,9 @@ source <(easyp completion bash)
 ```bash
 source ~/.bashrc
 ```
+
+## Notes
+
+- The `easyp completion` command supports `zsh` and `bash` shells.
+- Installing via Homebrew on macOS and Linux installs bash and zsh completion scripts automatically.
+- Restart your shell after upgrading EasyP to pick up any completion changes.

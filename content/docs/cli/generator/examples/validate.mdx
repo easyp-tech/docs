@@ -1,9 +1,32 @@
 ---
 title: "Generate validation code"
-description: "Use a local validation plugin with EasyP v1."
+description: "Use remote or local validation plugins with EasyP v1."
 ---
 
-If your `.proto` files import validation annotations, add the Git module that provides those imports to `protobuf.mod`. The plugin runs through `easyp.gen.yaml`:
+If your `.proto` files import validation annotations, add the Git module that provides those imports to `protobuf.mod`.
+
+Neither `go` nor `validate` is among the **15 built-in WASM plugins**: run them remotely via [`plugins.easyp.tech`](/plugins) (zero local plugin setup) or install `protoc-gen-go` and `protoc-gen-validate` on `PATH`.
+
+## Option A: Remote plugins (`plugins.easyp.tech`)
+
+```yaml
+version: v1
+inputs:
+  modules: [github.com/acme/contracts]
+plugins:
+  - remote: plugins.easyp.tech/protocolbuffers/go
+    version: v1.36.11
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/bufbuild/validate-go
+    version: v1.3.3
+    out: ./gen/go
+    opts:
+      paths: source_relative
+```
+
+## Option B: Local plugins on `PATH`
 
 ```yaml
 version: v1
@@ -21,11 +44,11 @@ plugins:
       paths: source_relative
 ```
 
-Setting `paths: source_relative` on `validate` ensures `*.pb.validate.go` files are written alongside `*.pb.go` in the same Go package directory. Install `protoc-gen-go` and `protoc-gen-validate` on `PATH`, then run:
+Setting `paths: source_relative` on the validation plugin ensures `*.pb.validate.go` files are written alongside `*.pb.go` in the same Go package directory. If using Option B, install `protoc-gen-go` and `protoc-gen-validate` on `PATH` first, then run:
 
 ```bash
 easyp mod tidy
 easyp generate
 ```
 
-`easyp mod tidy` pins the schema dependency in `protobuf.lock`; the generator resolves its imports from that lock. The version of the local plugin is selected by the executable on `PATH`.
+`easyp mod tidy` pins the schema dependency in `protobuf.lock`, and `easyprotoc` resolves its imports from that lock. With `name:`, the plugin version is selected by the executable on `PATH`; with `remote:`, the exact version is pinned via `version:`.

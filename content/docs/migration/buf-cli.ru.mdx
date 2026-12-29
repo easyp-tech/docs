@@ -37,6 +37,8 @@ require (
 )
 ```
 
+Не добавляйте завершающий слеш `/` в идентификаторах `module` и `require`. Для репозиториев без SemVer-тегов вроде `github.com/googleapis/googleapis` опустите версию (чтобы `easyp mod tidy` закрепил `HEAD` в `protobuf.lock`) либо укажите 40-символьный SHA коммита, а все прямые зависимости `require` объявите в `protobuf.mod` сразу перед однократным запуском `easyp mod tidy`.
+
 Внешние Git-репозитории с конфигом Buf v1, v1beta1 или v2 (`buf.yaml` / `buf.work.yaml`, включая фильтры `includes`/`excludes`, фильтрацию самоссылок, отбор именованных модулей v2 и 6 популярных BSR-модулей через `bsr.StaticResolver` с записью незамапленных как `unresolved`) подключаются напрямую без переписывания исходного репозитория. См. [Git-зависимости с конфигом Buf](/ru/docs/cli/package-manager/easyp-vs-buf).
 
 2. **Создайте `easyp.yaml`** для политик линтинга и совместимости:

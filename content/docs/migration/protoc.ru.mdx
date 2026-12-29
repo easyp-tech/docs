@@ -1,5 +1,6 @@
 ---
 title: "Переход с protoc на EasyP v1"
+description: "Перенос путей импорта protoc, плагинов генерации и скриптов проверок на EasyP v1."
 ---
 
 Это ручное сопоставление существующих исходников, плагинов и правил с v1. EasyP v1 компилирует `.proto`-файлы встроенным pure-Go компилятором `easyprotoc` (со встроенными `google/protobuf/*.proto` и поддержкой Protobuf Editions 2023), поэтому сам `protoc` больше не требуется. Команда <code>easyp migrate</code> принимает конфигурацию EasyP v0, а не произвольные скрипты или конфигурацию другого инструмента. Сохраните исходные файлы и результаты прежней генерации для сравнения.
@@ -49,7 +50,7 @@ breaking:
 
 ## Зависимости и проверка результата
 
-Объявите внешние зависимости через <code>easyp get</code> или <code>require</code> в manifest. Git-источник нельзя однозначно угадать по произвольному proto-import. Для первоначального разрешения выполните <code>mod tidy</code> и закоммитьте lock; в последующих проверках используйте <code>mod download</code>, а не обновление версий.
+Сопоставьте внешние каталоги <code>-I</code> / <code>--proto_path</code> с Git-модулями в <code>protobuf.mod</code> (Git-источник нельзя однозначно угадать по произвольному proto-import). Убедитесь, что каждый локальный каталог из <code>roots</code> существует на диске, и не оставляйте завершающий слеш <code>/</code> в идентификаторах <code>module</code> и <code>require</code>. Для существующего проекта на <code>protoc</code>, где <code>.proto</code>-файлы уже импортируют несколько внешних зависимостей, сначала перечислите все прямые модули <code>require</code> в <code>protobuf.mod</code> — для репозиториев без SemVer-тегов используйте запись без версии вроде <code>github.com/googleapis/googleapis</code> (закрепляет <code>HEAD</code>) или 40-символьный SHA коммита — и один раз выполните <code>easyp mod tidy</code> (поочерёдный запуск <code>easyp get</code> завершится ошибкой <code>cannot resolve imports</code>, пока остальные внешние импорты ещё не разрешены). Закоммитьте <code>protobuf.lock</code> после первичного разрешения; в последующих проверках используйте <code>mod download</code>, а не неявное обновление версий.
 
 ~~~bash
 easyp validate-config

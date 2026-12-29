@@ -30,7 +30,7 @@ export const en = {
     remoteInfra: "Remote Infrastructure",
     cli: {
       title: "Supercharge your workflow",
-      description: "All tools in a single binary with the built-in easyprotoc pure-Go compiler — zero protoc required. Linting, code generation, and breaking change detection work instantly.",
+      description: "The built-in easyprotoc pure-Go compiler replaces protoc for parsing, linting, and breaking-change checks, while code generation runs 15 built-in WASM plugins, remote plugins on plugins.easyp.tech, or local protoc-gen-* binaries.",
       packageManager: {
         title: "Package Manager",
         desc: "Version management via protobuf.mod & protobuf.lock. Like Go modules, for Protobuf."
@@ -70,7 +70,7 @@ export const en = {
     },
     flexibleExecution: {
       title: "Flexible Execution",
-      description: "Run <strong>Built-in WASM</strong> plugins for core languages, offload to the <strong>Remote Service</strong>, or invoke local plugins — no Docker daemon required."
+      description: "Run <strong>15 Built-in WASM</strong> plugins (Python, Java, Kotlin, C++, C#, PHP, Ruby, Obj-C), offload Go and TypeScript to the <strong>Remote Service</strong> (plugins.easyp.tech), or invoke local protoc-gen-* binaries — no protoc or Docker daemon required."
     },
     noVendorLock: {
       title: "No Vendor Lock-in",

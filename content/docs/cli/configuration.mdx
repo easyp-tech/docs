@@ -138,7 +138,7 @@ version: v1
 inputs:
   modules: [github.com/acme/contracts]
 plugins:
-  - name: go
+  - name: go # requires protoc-gen-go on PATH; or use remote: plugins.easyp.tech/protocolbuffers/go + version
     out: ./gen/go
 ~~~
 
@@ -150,6 +150,8 @@ linters:
 breaking:
   baseline: main
 ~~~
+
+`name: go` invokes a local `protoc-gen-go` executable from `PATH` (`go` is not one of the 15 built-in WASM plugins); for zero local plugin setup, replace it with `remote: plugins.easyp.tech/protocolbuffers/go` and `version: v1.36.11` as shown in the [Quickstart](/docs/introduction/quickstart).
 
 For the exact fields and current limits, use the linked reference pages above.
 

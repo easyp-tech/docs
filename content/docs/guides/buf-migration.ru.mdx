@@ -21,6 +21,8 @@ description: "Пошаговое руководство по миграции к
 | <code>buf lint</code> | <code>easyp lint</code> | Каскадируется через ближайший <code>easyp.yaml</code>. |
 | <code>buf breaking</code> | <code>easyp breaking</code> | CI-гейт против явного baseline. |
 | <code>buf generate</code> | <code>easyp generate</code> | Выбирает ближайший вышестоящий файл генератора; используйте <code>--project</code> или явный рекурсивный <code>--all</code>. |
+| <code>buf build</code> | [<code>easyp build</code>](/ru/docs/cli/build) | Компилирует модуль или каталог и при необходимости записывает детерминированный <code>FileDescriptorSet</code> (<code>binpb</code>, <code>json</code> или <code>txtpb</code>, опциональный <code>gzip</code>). |
+| <code>buf beta lsp</code> | [<code>easyp lsp</code>](/ru/docs/cli/lsp) | Встроенный сервер LSP 3.17 поверх stdio для диагностики, навигации, автодополнения, переименования, форматирования и quick fixes. |
 
 ---
 
@@ -28,7 +30,7 @@ description: "Пошаговое руководство по миграции к
 
 ### Шаг 1: Первичная инициализация
 
-В новом проекте <code>easyp init</code> создаёт <code>protobuf.mod</code>, <code>easyp.yaml</code> и <code>easyp.gen.yaml</code>. Укажите <code>--module</code>, если идентификатор Git-модуля нельзя получить из удалённого репозитория <code>origin</code>.
+В новом проекте <code>easyp init</code> создаёт <code>protobuf.mod</code>, <code>easyp.yaml</code> и <code>easyp.gen.yaml</code>. Укажите <code>--module</code> (без завершающего слеша <code>/</code>), если идентификатор Git-модуля нельзя получить из удалённого репозитория <code>origin</code>.
 
 ~~~bash
 easyp init --module github.com/acme/my-service
@@ -48,6 +50,8 @@ require (
     github.com/googleapis/googleapis 03a91044136a014466d4293eb1fe91f2b02075d2
 )
 ~~~
+
+Не оставляйте завершающий слеш <code>/</code> в идентификаторах <code>module</code> и <code>require</code>. Для репозиториев без SemVer-тегов вроде <code>github.com/googleapis/googleapis</code> опустите версию (чтобы <code>easyp mod tidy</code> закрепил текущий <code>HEAD</code> в <code>protobuf.lock</code>) либо укажите 40-символьный SHA коммита вместо выдуманного SemVer-тега. Если существующие <code>.proto</code>-файлы проекта уже импортируют несколько внешних зависимостей, перечислите все прямые <code>require</code> в <code>protobuf.mod</code> сразу и один раз выполните <code>easyp mod tidy</code> вместо поочерёдных вызовов <code>easyp get</code>.
 
 ### Шаг 3: Конвертация правил в <code>easyp.yaml</code>
 

@@ -3,7 +3,7 @@ title: "EasyP Documentation"
 description: "Modern Protocol Buffers toolkit — pure-Go compiler, linting, Git-native dependencies, code generation, and breaking-change checks."
 ---
 
-EasyP v1 is a modern Protocol Buffers toolkit powered by its own pure-Go compiler (`easyprotoc`, no `protoc` required) with Protobuf Editions 2023 support, 44 lint rules, 69 breaking-change checks, Git-native MVS dependency management, 15 built-in WASM plugins, local and remote code generation, the built-in `easyp lsp` language server, and the `easyp-mcp` stdio server for AI tools.
+EasyP v1 is a modern Protocol Buffers toolkit powered by its own pure-Go compiler (`easyprotoc`), which replaces `protoc` for parsing, linking, and building descriptors — supporting Protobuf Editions 2023, 44 lint rules, 69 breaking-change checks, Git-native MVS dependency management, the built-in `easyp lsp` language server, and the `easyp-mcp` stdio server for AI tools. Code generation is plugin-based: run 15 built-in WASM plugins out of the box, zero-setup remote plugins on [`plugins.easyp.tech`](/plugins), or local `protoc-gen-*` binaries on `PATH` (such as `protoc-gen-go`).
 
 <Callout type="info">
 New here? Start with the [Quickstart](/docs/introduction/quickstart) or [Install EasyP v1](/docs/introduction/install). Upgrading from v0? Follow the [Migration from EasyP v0](/docs/migration/easyp-v0) guide.
@@ -12,7 +12,7 @@ New here? Start with the [Quickstart](/docs/introduction/quickstart) or [Install
 ## Start here
 
 - [What is EasyP?](/docs/introduction/what-is) — architecture, `easyprotoc` compiler, and v1 file model
-- [Install EasyP](/docs/introduction/install) — Homebrew (macOS & Linux), Go 1.26.6+, release archives, Docker, and `easyp-mcp`
+- [Install EasyP](/docs/introduction/install) — Homebrew (macOS & Linux), shell install script (`install.sh`), Docker, release archives, source builds (Go 1.26.11+), and `easyp-mcp`
 - [Quickstart](/docs/introduction/quickstart) — initialize a v1 module, add dependencies, generate code, lint, and check breaking changes
 
 ## Core documentation

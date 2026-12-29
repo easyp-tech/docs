@@ -80,7 +80,7 @@ version: v1
       type: "object[]"
     },
     "plugins[].name": {
-      description: "Local executable binary or WASM plugin identifier.",
+      description: "Invokes protoc-gen-<name> from PATH, or falls back to one of the 15 built-in WASM plugins (cpp, csharp, java, kotlin, objc, php, python, ruby, plus grpc_cpp, grpc_csharp, grpc_java, grpc_objc, grpc_php, grpc_python, grpc_ruby). Other names — including go and go-grpc — require protoc-gen-<name> on PATH (or use remote).",
       type: "string"
     },
     "plugins[].path": {
@@ -171,17 +171,17 @@ managed:
       module: github.com/acme/order
       value: github.com/acme/backend/gen/order
 plugins:
-  - name: go
+  - name: go # requires protoc-gen-go on PATH (or use remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: .
     with_imports: true
     opts: [module=github.com/acme/backend]
-  - name: go-grpc
+  - name: go-grpc # requires protoc-gen-go-grpc on PATH (or use remote: plugins.easyp.tech/grpc/go + version)
     out: .
     with_imports: true
     opts: [module=github.com/acme/backend, require_unimplemented_servers=false]
 ~~~
 
-This example assumes the consumer Go module is <code>github.com/acme/backend</code>. The local modules declare <code>github.com/acme/user</code> and <code>github.com/acme/order</code>, exposing <code>v1/user.proto</code> and <code>v1/order.proto</code>; their shared dependency exposes <code>common/v1/common.proto</code>. Outputs go to separate directories <code>gen/user/v1</code>, <code>gen/order/v1</code>, and <code>gen/common/v1</code>. Different Go packages need different output directories; EasyP does not insert an implicit module-name prefix.
+This example assumes the consumer Go module is <code>github.com/acme/backend</code> (`name: go` and `name: go-grpc` invoke local `protoc-gen-*` binaries from `PATH`; replace them with `remote:` + `version:` for zero local plugin setup). The local modules declare <code>github.com/acme/user</code> and <code>github.com/acme/order</code>, exposing <code>v1/user.proto</code> and <code>v1/order.proto</code>; their shared dependency exposes <code>common/v1/common.proto</code>. Outputs go to separate directories <code>gen/user/v1</code>, <code>gen/order/v1</code>, and <code>gen/common/v1</code>. Different Go packages need different output directories; EasyP does not insert an implicit module-name prefix.
 
 ### Remote Web Generator (<code>frontend/easyp.gen.yaml</code>)
 
@@ -220,7 +220,7 @@ managed:
       package: user.v1
       value: github.com/acme/backend/gen/user
 plugins:
-  - name: go
+  - name: go # requires protoc-gen-go on PATH (or use remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: ./gen/go
 ~~~
 
@@ -236,7 +236,9 @@ Insertion-point responses follow the output file created by their producer, even
 
 The generator selects module sources by default. Nonempty <code>inputs.packages</code> filters them by exact protobuf package name. Unknown names fail before plugins; required imports remain in the compilation graph.
 
-Remote plugins require a <code>version</code> such as <code>v2.0.0</code>. EasyP sends that exact version to the remote generator. For local <code>protoc-gen-&#42;</code> executables and bundled WASM plugins, the executable selected at runtime determines the version; the separate <code>version</code> field is rejected because EasyP cannot verify it.
+## Plugin execution sources
+
+Remote plugins require a <code>version</code> such as <code>v2.0.0</code>. EasyP sends that exact version to the remote generator. Remote plugin gRPC calls default to a `120s` execution deadline (`EASYP_REMOTE_TIMEOUT`) and forward `EASYP_TOKEN` as Bearer metadata over TLS or loopback. For local <code>protoc-gen-&#42;</code> executables and bundled WASM plugins, the executable selected at runtime determines the version; the separate <code>version</code> field is rejected because EasyP cannot verify it.
 
 For the **15 built-in WASM plugin names** (`cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, `grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, `grpc_ruby`), a matching `protoc-gen-*` executable on `PATH` takes precedence, and EasyP falls back to the bundled WASM binary if none is installed. Other plugin names such as `go` and `go-grpc` are **not** bundled as WASM and require a matching `protoc-gen-*` binary on `PATH` (or use `path`, `command`, or `remote` with `version`).
 
@@ -276,13 +278,13 @@ version: v1
 inputs:
   packages: [api.v1]
 plugins:
-  - name: go
+  - name: go # local protoc-gen-go on PATH (or use remote: plugins.easyp.tech/protocolbuffers/go + version)
     out: gen/go
     with_imports: true
-  - name: python
+  - name: python # built-in WASM plugin (or protoc-gen-python on PATH)
     out: gen/python
 ~~~
 
-Select an existing package in your module. All its files become generation targets, while required imports remain available for compilation. Only the Go plugin above generates those dependencies; the Python plugin generates selected files only. Unrelated packages, including invalid unused declarations, are not compiled. Malformed selected sources and required imports still fail.
+Select an existing package in your module. All its files become generation targets, while required imports remain available for compilation. Only the Go plugin above (`protoc-gen-go` on `PATH`, or `remote:` + `version:`) generates those dependencies; the Python plugin (one of the 15 built-in WASM plugins) generates selected files only. Unrelated packages, including invalid unused declarations, are not compiled. Malformed selected sources and required imports still fail.
 
 Matching is exact and evaluated across all modules of the project. An unknown package fails before any plugin runs; duplicate names do not duplicate execution. Descriptor exports respect the same selection. The separate <code>--include_imports</code> switch adds the selected import closure to the descriptor output without changing plugin targets.

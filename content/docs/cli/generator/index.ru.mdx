@@ -3,7 +3,7 @@ title: "Генератор"
 description: "Выбор проектов-потребителей, генерация protobuf-кода и экспорт дескрипторов в EasyP v1."
 ---
 
-<code>easyp generate</code> (алиас <code>easyp g</code>) выбирает ближайший <code>easyp.gen.yaml</code> в текущем или родительском каталоге в пределах workspace. Команда компилирует выбранные модули встроенным pure-Go компилятором **`easyprotoc`** (без установки `protoc`, со встроенными типами `google/protobuf/*.proto` и поддержкой Protobuf Editions 2023) и запускает плагины этого проекта. Имена модулей, корни исходников и версии зависимостей берутся из <code>protobuf.mod</code> и <code>protobuf.lock</code>.
+<code>easyp generate</code> (алиас <code>easyp g</code>) выбирает ближайший <code>easyp.gen.yaml</code> в текущем или родительском каталоге в пределах workspace. Команда компилирует выбранные модули в дескрипторы встроенным pure-Go компилятором **`easyprotoc`** (без установки `protoc`, со встроенными типами `google/protobuf/*.proto` и поддержкой Protobuf Editions 2023) и передаёт эти дескрипторы настроенным плагинам кодогенерации. Имена модулей, корни исходников и версии зависимостей берутся из <code>protobuf.mod</code> и <code>protobuf.lock</code>.
 
 ## Настройка модуля
 
@@ -35,6 +35,8 @@ managed:
 easyp mod tidy
 easyp generate
 ~~~
+
+`name: go` и `name: go-grpc` вызывают `protoc-gen-go` и `protoc-gen-go-grpc` из `PATH` (они не входят в 15 встроенных WASM-плагинов); для работы без локальной установки плагинов используйте `remote: plugins.easyp.tech/protocolbuffers/go` (`version: v1.36.11`) и `remote: plugins.easyp.tech/grpc/go` (`version: v1.6.2`).
 
 Если <code>inputs.modules</code> не указан, EasyP выбирает ближайший <code>protobuf.mod</code> рядом с файлом генератора или выше в пределах workspace; без манифеста корнем исходников становится каталог проекта. Явные элементы можно задавать строкой (имя локального модуля, путь относительно workspace или зависимость из манифеста и lock потребителя) либо объектом с собственными фильтрами:
 
@@ -113,9 +115,11 @@ easyp generate --all --descriptor_set_out_dir build/descriptors --include_import
 
 Все выбранные графы и пути экспорта проверяются до запуска плагинов. Настроенные плагины всё равно запускаются; проект без плагинов тоже может экспортировать дескрипторы. Дескрипторы записываются после успешного выполнения всех выбранных плагинов с атомарной заменой каждого файла. Общей транзакции для побочных эффектов плагинов и ошибок файловой системы нет.
 
+Для сборки дескрипторов на стороне модуля-источника (`binpb`, `json` или `txtpb`, опциональное сжатие `gzip` и вывод в stdout через `-o -` без `easyp.gen.yaml` и без перезаписи опций `managed`) используйте [`easyp build`](/ru/docs/cli/build).
+
 ## Плагины и managed mode
 
-Каждый плагин задаёт ровно один источник: <code>name</code>, <code>path</code>, <code>command</code> или <code>remote</code>. Локальные бинарные файлы и команды запускаются из каталога вызова EasyP. Удалённому плагину нужен зафиксированный SemVer в <code>version</code>; локальные и встроенные плагины отдельную версию не принимают. Поле <code>opts</code> принимает словарь ключ-значение (`opts: { paths: source_relative }`) либо список строк-флагов (`opts: [paths=source_relative, require_unimplemented_servers=false]`).
+Каждый плагин задаёт ровно один источник: <code>name</code>, <code>path</code>, <code>command</code> или <code>remote</code>. Локальные бинарные файлы и команды запускаются из каталога вызова EasyP. Удалённому плагину нужен зафиксированный SemVer в <code>version</code>; локальные и встроенные плагины отдельную версию не принимают. gRPC-вызовы удалённых плагинов по умолчанию ограничены таймаутом `120s` (`EASYP_REMOTE_TIMEOUT`) и передают `EASYP_TOKEN` поверх TLS или на loopback. Поле <code>opts</code> принимает словарь ключ-значение (`opts: { paths: source_relative }`) либо список строк-флагов (`opts: [paths=source_relative, require_unimplemented_servers=false]`).
 
 В EasyP встроены **15 WASM-плагинов**: `cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, `grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python` и `grpc_ruby`. Для этих 15 имён приоритет имеет установленный `protoc-gen-*` в `PATH`, а при его отсутствии запускается встроенный WASM-плагин. Остальные имена — включая **`go` и `go-grpc`** — **не** встроены в WASM и требуют локального бинарника `protoc-gen-*` в `PATH` (либо `path`, `command` или удалённый `remote`-плагин на `plugins.easyp.tech`).
 

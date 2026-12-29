@@ -21,6 +21,8 @@ This guide maps Buf configuration to the EasyP v1 files and commands. Review eac
 | <code>buf lint</code> | <code>easyp lint</code> | Cascades through nearest <code>easyp.yaml</code>. |
 | <code>buf breaking</code> | <code>easyp breaking</code> | CI gate against explicit baseline. |
 | <code>buf generate</code> | <code>easyp generate</code> | Selects the nearest enclosing generator file; use <code>--project</code> or explicit recursive <code>--all</code>. |
+| <code>buf build</code> | [<code>easyp build</code>](/docs/cli/build) | Compiles a module or directory and optionally writes a deterministic <code>FileDescriptorSet</code> (<code>binpb</code>, <code>json</code>, or <code>txtpb</code>, optional <code>gzip</code>). |
+| <code>buf beta lsp</code> | [<code>easyp lsp</code>](/docs/cli/lsp) | Built-in LSP 3.17 server over stdio for diagnostics, navigation, completion, rename, formatting, and quick fixes. |
 
 ---
 
@@ -28,7 +30,7 @@ This guide maps Buf configuration to the EasyP v1 files and commands. Review eac
 
 ### Step 1: Initial Setup
 
-Run <code>easyp init</code> in a new project root to create <code>protobuf.mod</code>, <code>easyp.yaml</code>, and <code>easyp.gen.yaml</code>. Pass <code>--module</code> when the canonical Git module identity cannot be derived from the repository's <code>origin</code> remote.
+Run <code>easyp init</code> in a new project root to create <code>protobuf.mod</code>, <code>easyp.yaml</code>, and <code>easyp.gen.yaml</code>. Pass <code>--module</code> (without a trailing slash <code>/</code>) when the canonical Git module identity cannot be derived from the repository's <code>origin</code> remote.
 
 ~~~bash
 easyp init --module github.com/acme/my-service
@@ -48,6 +50,8 @@ require (
     github.com/googleapis/googleapis 03a91044136a014466d4293eb1fe91f2b02075d2
 )
 ~~~
+
+Keep canonical module identities free of trailing slashes <code>/</code> in both <code>module</code> and <code>require</code>. For tagless repositories such as <code>github.com/googleapis/googleapis</code>, omit the version (so <code>easyp mod tidy</code> pins current <code>HEAD</code> in <code>protobuf.lock</code>) or specify a 40-character commit SHA instead of inventing a SemVer tag. If your existing <code>.proto</code> files already import multiple external dependencies, list all direct <code>require</code> entries in <code>protobuf.mod</code> first and run <code>easyp mod tidy</code> once rather than calling <code>easyp get</code> one by one.
 
 ### Step 3: Convert Lint & Breaking Rules to <code>easyp.yaml</code>
 

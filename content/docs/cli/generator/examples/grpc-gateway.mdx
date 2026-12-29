@@ -1,9 +1,43 @@
 ---
 title: "Generate gRPC-Gateway code"
-description: "Run the gRPC-Gateway plugin from an EasyP v1 generator file."
+description: "Run the gRPC-Gateway plugin remotely or from PATH in EasyP v1."
 ---
 
-For a module whose source files use gRPC-Gateway annotations, list the module and plugins in `easyp.gen.yaml`:
+For a module whose `.proto` files use gRPC-Gateway annotations (`google/api/annotations.proto`), declare `googleapis` in `protobuf.mod` (omitting `@version` resolves and pins current `HEAD`, since `googleapis` does not publish SemVer release tags; or run `easyp get github.com/googleapis/googleapis`):
+
+```text
+module github.com/acme/contracts
+roots proto
+require github.com/googleapis/googleapis
+```
+
+`go`, `go-grpc`, and `grpc-gateway` are **not** built-in WASM plugins. Either run them remotely via [`plugins.easyp.tech`](/plugins) with zero local plugin setup, or install `protoc-gen-go`, `protoc-gen-go-grpc`, and `protoc-gen-grpc-gateway` on `PATH`.
+
+## Option A: Remote plugins (`plugins.easyp.tech`)
+
+```yaml
+version: v1
+inputs:
+  modules: [github.com/acme/contracts]
+plugins:
+  - remote: plugins.easyp.tech/protocolbuffers/go
+    version: v1.36.11
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/grpc/go
+    version: v1.6.2
+    out: ./gen/go
+    opts:
+      paths: source_relative
+  - remote: plugins.easyp.tech/grpc-ecosystem/gateway
+    version: v2.29.0
+    out: ./gen/go
+    opts:
+      paths: source_relative
+```
+
+## Option B: Local plugins on `PATH`
 
 ```yaml
 version: v1
@@ -24,6 +58,6 @@ plugins:
       paths: source_relative
 ```
 
-Install the corresponding `protoc-gen-*` executables on `PATH`. Declare the Git module that provides `google/api/annotations.proto` in the consumer's `protobuf.mod`, then run `easyp mod tidy` and `easyp generate`. The generator obtains that import from the locked dependency roots.
+If using Option B, install `protoc-gen-go`, `protoc-gen-go-grpc`, and `protoc-gen-grpc-gateway` on `PATH` first. Then run `easyp mod tidy` and `easyp generate` — `easyprotoc` obtains `google/api/annotations.proto` from the locked dependency roots in `protobuf.lock`.
 
-The plugin name is local to generation; schema dependency versions belong in `protobuf.mod`, never in `easyp.gen.yaml`. See [adding a dependency](/docs/guides/adding-dependency).
+The plugin entry is local to generation; schema dependency versions belong in `protobuf.mod`, never in `easyp.gen.yaml`. See [adding a dependency](/docs/guides/adding-dependency).

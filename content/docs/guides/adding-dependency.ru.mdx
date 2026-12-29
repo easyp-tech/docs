@@ -13,14 +13,21 @@ description: "Добавление зависимостей Protobuf-модул�
 
 ```bash
 easyp get github.com/acme/weather
-# Укажите SemVer-тег, не-SemVer Git-тег или полный Git-коммит:
+# Репозиторий без SemVer-тегов (закрепляет текущий HEAD в protobuf.lock):
+easyp get github.com/googleapis/googleapis
+# Укажите SemVer-тег, числовой Git-тег (канонизируется в v0.0.326) или не-SemVer Git-тег:
 easyp get github.com/acme/weather@v1.2.3
+easyp get github.com/acme/weather@0.0.326
 easyp get github.com/acme/weather@release-2026-10
 # Задайте проверенный корень импортов для зависимости без метаданных корней:
 easyp get --import-root api/proto github.com/acme/legacy-schemas@v1.0.0
 ```
 
-Команда добавляет выбранный модуль как прямой `require`, записывает его транзитивные зависимости с пометкой `// indirect` и обновляет `protobuf.lock` с точными коммитами и хешами содержимого. Именованные не-SemVer Git-теги (`@<тег>`) предварительно разрешаются в полный SHA коммита до записи в `protobuf.mod`. Вложенный модуль указывают по полному пути, например `github.com/acme/contracts/proto/user`. Тег необязателен: без него EasyP закрепляет текущий HEAD репозитория. Для каждого локального модуля с собственным `protobuf.mod` запускайте команду в его каталоге.
+Команда добавляет выбранный модуль как прямой `require`, записывает его транзитивные зависимости с пометкой `// indirect` и обновляет `protobuf.lock` с точными коммитами и хешами содержимого. Числовые Git-теги `MAJOR.MINOR.PATCH` вроде `@0.0.326` канонизируются в `v0.0.326`, а именованные не-SemVer Git-теги (`@<тег>`) предварительно разрешаются в полный SHA коммита до записи в `protobuf.mod`. Не оставляйте завершающий слеш `/` в идентификаторах модулей (например, скопированный из браузера), так как EasyP сохраняет строки идентификаторов буквально. Вложенный модуль указывают по полному пути, например `github.com/acme/contracts/proto/user`. Тег необязателен: без него EasyP закрепляет текущий HEAD репозитория. Для каждого локального модуля с собственным `protobuf.mod` запускайте команду в его каталоге.
+
+<Callout type="info">
+**Существующие проекты с несколькими зависимостями и медленные сети:** если локальные `.proto`-файлы уже импортируют два и более внешних модуля, сначала объявите все прямые записи `require` в `protobuf.mod` и один раз запустите `easyp mod tidy` (поочерёдный вызов `easyp get` завершится ошибкой проверки импортов, пока остальные зависимости ещё не добавлены). При медленном соединении или через VPN сообщение `Dependency operation still running` каждые 15 секунд — штатный индикатор прогресса (`EASYP_GIT_TIMEOUT` по умолчанию равен `5m` на одну Git-операцию).
+</Callout>
 
 Добавьте нужный protobuf `import` в `.proto`, затем проверьте и закоммитьте `protobuf.mod` и `protobuf.lock`.
 
@@ -51,6 +58,8 @@ require (
     github.com/acme/weather v1.2.3
 )
 ```
+
+Для репозиториев без SemVer-тегов вроде `github.com/googleapis/googleapis` укажите запись без версии (`github.com/googleapis/googleapis`, тогда `easyp mod tidy` закрепит текущий `HEAD` в `protobuf.lock`) либо явный 40-символьный SHA коммита, как в примере выше. Не придумывайте SemVer-тег наподобие `v1.3.1`, если в репозитории нет SemVer-тегов — разрешение завершится ошибкой `git tag ... was not found`.
 
 После этого импортируйте файл зависимости в Protobuf-файле:
 
@@ -105,7 +114,7 @@ roots proto
 require (
     github.com/googleapis/googleapis 03a91044136a014466d4293eb1fe91f2b02075d2
     github.com/acme/weather v1.2.3
-    github.com/grpc-ecosystem/grpc-gateway/v2 v2.19.0 // indirect
+    github.com/grpc-ecosystem/grpc-gateway v2.19.0 // indirect
 )
 ```
 

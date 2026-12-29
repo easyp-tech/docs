@@ -3,7 +3,7 @@ title: "Generator"
 description: "Select consumer projects, generate protobuf code, and export descriptor sets in EasyP v1."
 ---
 
-<code>easyp generate</code> (alias <code>easyp g</code>) selects the closest <code>easyp.gen.yaml</code> in the current directory or an ancestor within the workspace. It compiles the selected modules with EasyP's built-in pure-Go **`easyprotoc`** compiler (zero `protoc` required, built-in `google/protobuf/*.proto` well-known types, and Protobuf Editions 2023 support) and runs that project's plugins. Module identities, roots, and dependency versions come from <code>protobuf.mod</code> and <code>protobuf.lock</code>.
+<code>easyp generate</code> (alias <code>easyp g</code>) selects the closest <code>easyp.gen.yaml</code> in the current directory or an ancestor within the workspace. It compiles the selected modules into descriptors with EasyP's built-in pure-Go **`easyprotoc`** compiler (zero `protoc` required, built-in `google/protobuf/*.proto` well-known types, and Protobuf Editions 2023 support) and passes those descriptors to the configured code-generation plugins. Module identities, roots, and dependency versions come from <code>protobuf.mod</code> and <code>protobuf.lock</code>.
 
 ## Configure a module
 
@@ -35,6 +35,8 @@ managed:
 easyp mod tidy
 easyp generate
 ~~~
+
+`name: go` and `name: go-grpc` invoke `protoc-gen-go` and `protoc-gen-go-grpc` from `PATH` (not among the 15 built-in WASM plugins); for zero local plugin setup, use `remote: plugins.easyp.tech/protocolbuffers/go` (`version: v1.36.11`) and `remote: plugins.easyp.tech/grpc/go` (`version: v1.6.2`).
 
 If <code>inputs.modules</code> is omitted, EasyP selects the nearest <code>protobuf.mod</code> beside or above the generator file within the workspace; without a manifest, the project directory is the source root. Explicit entries can be plain module strings (local module identities, workspace-relative module paths, or dependencies resolved through the consumer manifest and lock) or module objects with per-module filters:
 
@@ -113,9 +115,11 @@ The two destination flags are mutually exclusive. <code>--include_imports</code>
 
 All requested graphs and export destinations pass preflight before any plugin runs. Configured plugins still run; a pluginless project can also export descriptors. Descriptor files are written after all selected plugin executions succeed, with atomic replacement per file. This does not provide a transaction across arbitrary plugin side effects or filesystem failures.
 
+For producer-only descriptor builds (`binpb`, `json`, or `txtpb`, optional `gzip`, and `-o -` stdout output without `easyp.gen.yaml` or consumer `managed` rewrites), use [`easyp build`](/docs/cli/build).
+
 ## Plugins and managed options
 
-Each plugin sets exactly one source: <code>name</code>, <code>path</code>, <code>command</code>, or <code>remote</code>. Local binaries and commands run from the invocation directory. Remote plugins require a pinned semantic <code>version</code>; local and bundled plugins reject a separate version field. <code>opts</code> accepts either a YAML key-value map (`opts: { paths: source_relative }`) or a list of flag strings (`opts: [paths=source_relative, require_unimplemented_servers=false]`).
+Each plugin sets exactly one source: <code>name</code>, <code>path</code>, <code>command</code>, or <code>remote</code>. Local binaries and commands run from the invocation directory. Remote plugins require a pinned semantic <code>version</code>; local and bundled plugins reject a separate version field. Remote plugin gRPC calls default to a `120s` deadline (`EASYP_REMOTE_TIMEOUT`) and forward `EASYP_TOKEN` over TLS or loopback. <code>opts</code> accepts either a YAML key-value map (`opts: { paths: source_relative }`) or a list of flag strings (`opts: [paths=source_relative, require_unimplemented_servers=false]`).
 
 EasyP bundles **15 built-in WASM plugins**: `cpp`, `csharp`, `java`, `kotlin`, `objc`, `php`, `python`, `ruby`, `grpc_cpp`, `grpc_csharp`, `grpc_java`, `grpc_objc`, `grpc_php`, `grpc_python`, and `grpc_ruby`. For these 15 names, a matching `protoc-gen-*` executable on `PATH` takes precedence when installed; otherwise EasyP runs the built-in WASM binary. Other names — including **`go` and `go-grpc`** — are **not** bundled WASM plugins and require a matching `protoc-gen-*` executable on `PATH` (or use `path`, `command`, or a hosted `remote` plugin from `plugins.easyp.tech`).
 

@@ -138,7 +138,7 @@ version: v1
 inputs:
   modules: [github.com/acme/contracts]
 plugins:
-  - name: go
+  - name: go # требует protoc-gen-go в PATH; либо используйте remote: plugins.easyp.tech/protocolbuffers/go + version
     out: ./gen/go
 ~~~
 
@@ -150,6 +150,8 @@ linters:
 breaking:
   baseline: main
 ~~~
+
+`name: go` вызывает локальный бинарник `protoc-gen-go` из `PATH` (`go` не входит в 15 встроенных WASM-плагинов); чтобы обойтись без локальной установки плагина, замените его на `remote: plugins.easyp.tech/protocolbuffers/go` и `version: v1.36.11`, как в [Быстром старте](/ru/docs/introduction/quickstart).
 
 Точные поля и текущие ограничения описаны в справочниках по ссылкам выше.
 

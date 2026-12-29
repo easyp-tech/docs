@@ -21,7 +21,7 @@ description: "Specification for protobuf.lock, the generated lockfile securing r
       type: "object[]"
     },
     "modules[].source": {
-      description: "Canonical module Git repository URL.",
+      description: "Exact canonical module identity (for example github.com/acme/shared, without a trailing slash '/').",
       type: "string"
     },
     "modules[].version": {
@@ -95,6 +95,8 @@ Resolved `roots` are canonical portable relative directories, with `.` allowed. 
 - <code>easyp mod tidy</code> resolves declared requirements, updates indirect entries and the lock, and preserves an existing lock pin for a requirement that remains unconstrained.
 - <code>easyp mod update</code> refreshes SemVer dependencies within their current major versions, refreshes still-unconstrained requirements to HEAD, and preserves explicit commit pins.
 - <code>easyp mod download</code> downloads exact locked commits and verifies their contents without changing locked versions.
+
+<code>get</code>, <code>mod tidy</code>, and <code>mod update</code> write <code>protobuf.lock</code> atomically only after the entire dependency graph is fetched, checked for source collisions, and validated against every reachable local <code>.proto</code> import. If a Git fetch is interrupted, hits <code>EASYP_GIT_TIMEOUT</code> (default <code>5m</code>; active phases log <code>Dependency operation still running</code> every 15 seconds), or fails import validation (<code>cannot resolve imports</code>), <code>protobuf.lock</code> is left unwritten or unchanged while already-fetched Git objects remain cached under <code>$EASYPPATH/v1/git</code> (default <code>$HOME/.easyp/v1/git</code>).
 
 ## Immutable versions and cache reuse
 
