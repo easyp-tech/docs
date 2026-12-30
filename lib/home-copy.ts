@@ -94,7 +94,7 @@ export const en = {
       telegram: "Telegram",
       youtube: "YouTube"
     },
-    rights: `© ${new Date().getFullYear()} EasyP Tech. All rights reserved.`,
+    rights: `© ${new Date().getFullYear()} SIPKI TECH LLC (ООО «СИПКИ ТЕХ»). All rights reserved.`,
     privacy: "Privacy",
     terms: "Terms",
     license: "CLI & SDKs: Apache 2.0 · Service: Elastic 2.0"
